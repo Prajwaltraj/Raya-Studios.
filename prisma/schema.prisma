@@ -1,0 +1,57 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model ContactLead {
+  id              String   @id @default(cuid())
+  name            String
+  email           String
+  services        String   // JSON string of selected services
+  currency        String   @default("INR") // "INR" | "USD"
+  budgetRange     String
+  addOns          String   @default("[]") // JSON string of selected add-ons
+  timeline        String
+  brief           String
+  clerkUserId     String?
+  isClerkVerified Boolean  @default(false)
+  status          String   @default("New") // "New" | "Contacted" | "In Discovery" | "Closed"
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([createdAt])
+  @@index([status])
+  @@index([email])
+}
+
+model AnalyticsEvent {
+  id          String   @id @default(cuid())
+  path        String
+  referrer    String?
+  device      String   @default("Desktop") // "Desktop" | "Mobile"
+  isNoticed   Boolean  @default(false)
+  clerkUserId String?
+  userAgent   String?
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([path])
+  @@index([device])
+}
+
+model NoticedVisitor {
+  id          String   @id @default(cuid())
+  clerkUserId String   @unique
+  email       String
+  name        String?
+  avatarUrl   String?
+  visitCount  Int      @default(1)
+  firstSeenAt DateTime @default(now())
+  lastSeenAt  DateTime @default(now())
+
+  @@index([email])
+}

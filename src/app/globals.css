@@ -1,0 +1,86 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-sage: #4B5A50;
+  --color-ivory: #F1EEE3;
+  --color-vermilion: #F20B0B;
+  --bg-primary: #F1EEE3;
+  --text-primary: #4B5A50;
+  --font-fraunces: 'Fraunces', 'Playfair Display', Georgia, serif;
+  --font-jakarta: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-jetbrains: 'JetBrains Mono', 'Fira Code', Menlo, Monaco, Consolas, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: #F1EEE3;
+  color: #4B5A50;
+}
+
+body {
+  background-color: #F1EEE3;
+  color: #4B5A50;
+  font-family: var(--font-jakarta);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Film Sprocket Perforation Hole Borders */
+.film-sprocket-track {
+  background-color: #38433C;
+  position: relative;
+  overflow: hidden;
+}
+
+.sprocket-holes-top,
+.sprocket-holes-bottom {
+  height: 22px;
+  width: 100%;
+  background-color: #38433C;
+  background-image: radial-gradient(
+    ellipse 6px 9px at 50% 50%,
+    #F1EEE3 82%,
+    transparent 88%
+  );
+  background-size: 32px 22px;
+  background-repeat: repeat-x;
+}
+
+/* Film Strip marquee hover pause */
+.film-marquee-container:hover .film-marquee-track {
+  animation-play-state: paused;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F1EEE3;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #4B5A50;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #38433C;
+}
+
+/* Accessibility: Respect Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
