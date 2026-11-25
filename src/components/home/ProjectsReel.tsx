@@ -1,154 +1,378 @@
 'use client'
 
-import React, { useState } from 'react'
-import Link from 'next/link'
-import { motion } from 'framer-motion'
-import { ArrowUpRight, Sparkles, Filter, Eye, ChevronRight } from 'lucide-react'
-import { PROJECTS, Project } from '@/data/studio'
-import { CaseStudyDrawer } from '@/components/work/CaseStudyDrawer'
+import React, { useRef, useState, useEffect, useCallback } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
+import Image from 'next/image'
+import { X, ExternalLink, Code2, Layout } from 'lucide-react'
+import { GithubIcon } from '@/components/icons/SocialIcons'
+import projectsData from '@/data/projects.json'
 
-type CategoryFilter = 'All' | 'Full-Stack' | 'UI/UX' | 'AI' | 'Web App'
+export interface Project {
+  slug: string
+  title: string
+  category: string
+  role: string
+  description: string
+  stack: string[]
+  liveUrl?: string
+  repoUrl?: string
+  images: string[]
+  featured: boolean
+}
 
-export function ProjectsReel() {
-  const [selectedCategory, setSelectedCategory] = useState<CategoryFilter>('All')
-  const [activeProject, setActiveProject] = useState<Project | null>(null)
-  const [isDrawerOpen, setIsDrawerOpen] = useState(false)
+const projects: Project[] = projectsData as Project[]
+const CATEGORIES = ['All', 'Full-Stack', 'AI', 'UI/UX'] as const
+type Category = (typeof CATEGORIES)[number]
 
-  const categories: CategoryFilter[] = ['All', 'Full-Stack', 'UI/UX', 'AI', 'Web App']
-
-  const filteredProjects = selectedCategory === 'All'
-    ? PROJECTS
-    : PROJECTS.filter((p) => p.category.includes(selectedCategory as any))
-
-  // For continuous infinite marquee reel, duplicate the items
-  const marqueeItems = [...filteredProjects, ...filteredProjects, ...filteredProjects]
-
-  const handleOpenProject = (project: Project) => {
-    setActiveProject(project)
-    setIsDrawerOpen(true)
-  }
+function ProjectCard({
+  project,
+  index,
+  total,
+  onClick,
+}: {
+  project: Project
+  index: number
+  total: number
+  onClick: () => void
+}) {
+  const hasImage = project.images && project.images.length > 0
+  const half = Math.max(1, total / 2)
+  const caption = `${String((index % half) + 1).padStart(2, '0')} / ${String(half).padStart(2, '0')}`
+  const isDesign = project.category.toLowerCase().includes('ui/ux') || project.category.toLowerCase().includes('design')
 
   return (
-    <section id="reel" className="py-28 bg-sage-950 text-ivory relative overflow-hidden">
-      {/* Ambient background glows */}
-      <div className="absolute top-1/2 -left-40 w-96 h-96 bg-sage-700/20 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-10 right-0 w-80 h-80 bg-vermilion/5 rounded-full blur-3xl pointer-events-none" />
+    <button
+      className="group relative shrink-0 w-[300px] sm:w-[380px] rounded-lg overflow-hidden border-2 border-sage-700 hover:border-vermilion focus-visible:border-vermilion focus-visible:outline-none transition-colors duration-200 cursor-pointer bg-sage-900 text-left"
+      style={{ aspectRatio: '16/9' }}
+      onClick={onClick}
+      aria-label={`Open project: ${project.title}`}
+    >
+      {hasImage ? (
+        <Image
+          src={project.images[0]}
+          alt={project.title}
+          fill
+          className="object-cover transition-transform duration-300 group-hover:scale-105"
+          sizes="380px"
+        />
+      ) : (
+        /* Stylized wireframe / terminal cover so every frame looks intentional */
+        <div className="absolute inset-0 flex flex-col justify-between p-4 bg-gradient-to-br from-sage-800 via-sage-900 to-sage-950">
+          {/* Top bar: window dots + live/category pill */}
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-vermilion/80" />
+              <span className="w-2 h-2 rounded-full bg-ivory/30" />
+              <span className="w-2 h-2 rounded-full bg-ivory/30" />
+            </div>
+            <div className="flex items-center gap-1.5">
+              {project.liveUrl && (
+                <span className="px-2 py-0.5 text-[9px] font-mono uppercase tracking-wider rounded-full bg-vermilion text-ivory font-bold">
+                  Live
+                </span>
+              )}
+              <span className="px-2 py-0.5 text-[9px] font-mono rounded bg-sage-700/70 text-ivory/70 flex items-center gap-1">
+                {isDesign ? <Layout className="w-2.5 h-2.5" /> : <Code2 className="w-2.5 h-2.5" />}
+                {project.category}
+              </span>
+            </div>
+          </div>
 
-      <div className="max-w-7xl mx-auto px-6 md:px-10 mb-12">
-        {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-sage-800">
-          <div>
-            <span className="text-xs font-mono uppercase tracking-widest text-vermilion font-semibold block mb-2">
-              02 • Selected Works & Case Studies
-            </span>
-            <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-ivory">
-              Continuous 35mm Film-Strip Reel
-            </h2>
-            <p className="text-sm text-sage-400 font-light mt-2 max-w-xl">
-              Engineered systems and tactile interfaces. Hover to pause the film-strip, click any frame to inspect the full case study drawer.
+          {/* Center preview: title + subtle wireframe lines */}
+          <div className="my-auto">
+            <h3 className="text-lg sm:text-xl font-bold text-ivory leading-tight mb-1 group-hover:text-ivory-100">
+              {project.title}
+            </h3>
+            <p className="text-[11px] text-ivory/60 line-clamp-2 leading-snug">
+              {project.description}
             </p>
           </div>
 
-          {/* Filter Pills */}
-          <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-full bg-sage-900 border border-sage-800">
-            {categories.map((cat) => (
-              <button
-                key={cat}
-                onClick={() => setSelectedCategory(cat)}
-                className={`px-3.5 py-1.5 text-xs font-mono rounded-full transition-all ${
-                  selectedCategory === cat
-                    ? 'bg-ivory text-sage-950 font-bold shadow-sm'
-                    : 'text-sage-400 hover:text-ivory hover:bg-sage-800'
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
+          {/* Bottom: stack tags + caption */}
+          <div className="flex items-center justify-between gap-2 pt-2 border-t border-ivory/10">
+            <div className="flex flex-wrap gap-1">
+              {project.stack.slice(0, 3).map((s) => (
+                <span
+                  key={s}
+                  className="px-1.5 py-0.5 text-[9px] font-mono rounded bg-sage-800 text-ivory/80 border border-ivory/10"
+                >
+                  {s}
+                </span>
+              ))}
+            </div>
+            <span className="text-[10px] font-mono text-ivory/40 tracking-widest shrink-0">
+              {caption}
+            </span>
           </div>
         </div>
-      </div>
+      )}
 
-      {/* Film Strip Frame Container with Top & Bottom Sprocket Holes */}
-      <div className="film-marquee-container relative w-full overflow-hidden select-none py-2 border-y border-sage-800 bg-sage-900/40">
-        {/* Top Sprocket Perforation Hole Line */}
-        <div className="sprocket-holes-top border-b border-sage-800/80" />
+      {/* Hover overlay for image cards */}
+      {hasImage && (
+        <div className="absolute inset-0 bg-gradient-to-t from-sage-950/90 via-sage-950/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex flex-col justify-end p-4">
+          <span className="text-[10px] font-mono uppercase tracking-widest text-ivory/60 mb-1">
+            {caption}
+          </span>
+          <span className="text-sm font-bold text-ivory leading-tight">
+            {project.title}
+          </span>
+          <span className="text-[10px] font-mono text-ivory/70 mt-0.5">
+            {project.category}
+          </span>
+        </div>
+      )}
+    </button>
+  )
+}
 
-        {/* Marquee Track */}
-        <div className="py-6 overflow-hidden">
-          <div className="film-marquee-track flex gap-8 w-max animate-marquee-slow">
-            {marqueeItems.map((project, idx) => (
-              <div
-                key={`${project.id}-${idx}`}
-                onClick={() => handleOpenProject(project)}
-                className="group relative w-[340px] sm:w-[420px] shrink-0 bg-sage-900 rounded-lg border-2 border-sage-800 hover:border-vermilion transition-all duration-300 p-6 flex flex-col justify-between cursor-pointer shadow-film hover:-translate-y-1"
-              >
-                {/* 35mm Film Header metadata */}
-                <div className="flex items-center justify-between text-[11px] font-mono text-sage-400 pb-3 border-b border-sage-800">
-                  <span className="flex items-center gap-1.5 font-bold tracking-wider text-ivory-300">
-                    <span className="w-1.5 h-1.5 rounded-full bg-vermilion" />
-                    REEL • {String((idx % 4) + 1).padStart(2, '0')}
-                  </span>
-                  <span className="text-sage-500">{project.category.join(' / ')}</span>
-                </div>
+function DetailPanel({
+  project,
+  onClose,
+}: {
+  project: Project
+  onClose: () => void
+}) {
+  const panelRef = useRef<HTMLDivElement>(null)
+  const closeRef = useRef<HTMLButtonElement>(null)
 
-                {/* Main Card Body */}
-                <div className="my-5">
-                  <h3 className="font-serif text-2xl font-bold text-ivory group-hover:text-ivory-100 transition-colors mb-2">
-                    {project.title}
-                  </h3>
-                  <p className="text-xs text-sage-300 leading-relaxed line-clamp-2 mb-4">
-                    {project.subtitle}
-                  </p>
+  useEffect(() => {
+    const prev = document.activeElement as HTMLElement
+    closeRef.current?.focus()
+    return () => prev?.focus()
+  }, [])
 
-                  {/* Outcome Tag */}
-                  <div className="p-3 rounded-md bg-sage-950 border border-sage-800/80 text-xs font-mono text-ivory-200">
-                    <span className="text-[10px] uppercase text-vermilion font-bold block mb-0.5">
-                      Verified Result
-                    </span>
-                    <span className="line-clamp-2 text-sage-200">
-                      {project.outcome}
-                    </span>
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+      if (e.key === 'Tab' && panelRef.current) {
+        const focusable = panelRef.current.querySelectorAll<HTMLElement>(
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+        )
+        const first = focusable[0]
+        const last = focusable[focusable.length - 1]
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault()
+          last?.focus()
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault()
+          first?.focus()
+        }
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose])
+
+  return (
+    <AnimatePresence>
+      <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-6">
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="absolute inset-0 bg-sage-950/70 backdrop-blur-sm"
+          onClick={onClose}
+          aria-hidden
+        />
+
+        <motion.div
+          ref={panelRef}
+          role="dialog"
+          aria-modal
+          aria-label={`Project details: ${project.title}`}
+          initial={{ opacity: 0, y: 40 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: 40 }}
+          transition={{ type: 'spring', damping: 26, stiffness: 280 }}
+          className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-ivory text-sage shadow-2xl z-10"
+        >
+          <div className="sticky top-0 bg-ivory/95 backdrop-blur-sm flex items-center justify-between p-5 border-b border-ivory-400">
+            <div>
+              <span className="text-xs font-mono uppercase tracking-widest text-sage-500">
+                {project.category}
+              </span>
+              <h2 className="text-xl font-bold text-sage leading-tight">
+                {project.title}
+              </h2>
+            </div>
+            <button
+              ref={closeRef}
+              onClick={onClose}
+              className="p-2 rounded-lg text-sage-700 hover:text-sage hover:bg-ivory-200 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion"
+              aria-label="Close project detail"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+
+          <div className="p-6 space-y-6">
+            {project.images.length > 0 && (
+              <div className="space-y-3">
+                {project.images.map((img, i) => (
+                  <div
+                    key={i}
+                    className="relative w-full rounded-xl overflow-hidden border border-ivory-400"
+                    style={{ aspectRatio: '16/9' }}
+                  >
+                    <Image
+                      src={img}
+                      alt={`${project.title} screenshot ${i + 1}`}
+                      fill
+                      className="object-cover"
+                      sizes="(max-width: 672px) 100vw, 672px"
+                    />
                   </div>
-                </div>
-
-                {/* Footer Tech stack & CTA */}
-                <div className="pt-4 border-t border-sage-800/80 flex items-center justify-between">
-                  <div className="flex flex-wrap gap-1 max-w-[220px]">
-                    {project.stack.slice(0, 3).map((item) => (
-                      <span
-                        key={item}
-                        className="px-2 py-0.5 text-[10px] font-mono rounded bg-sage-800 text-sage-300"
-                      >
-                        {item}
-                      </span>
-                    ))}
-                    {project.stack.length > 3 && (
-                      <span className="text-[10px] font-mono text-sage-500 self-center">
-                        +{project.stack.length - 3}
-                      </span>
-                    )}
-                  </div>
-
-                  <span className="inline-flex items-center gap-1 text-xs font-mono font-medium text-vermilion group-hover:translate-x-1 transition-transform">
-                    <span>Inspect</span>
-                    <ArrowUpRight className="w-3.5 h-3.5" />
-                  </span>
-                </div>
+                ))}
               </div>
-            ))}
+            )}
+
+            <div>
+              <span className="text-xs font-mono uppercase tracking-wider text-sage-500 block mb-1">
+                Overview
+              </span>
+              <p className="text-sm text-sage-800 leading-relaxed">
+                {project.description}
+              </p>
+            </div>
+
+            <div>
+              <span className="text-xs font-mono uppercase tracking-wider text-sage-500 block mb-1">
+                Role & Scope
+              </span>
+              <p className="text-sm text-sage-800 font-medium">{project.role}</p>
+            </div>
+
+            <div>
+              <span className="text-xs font-mono uppercase tracking-wider text-sage-500 block mb-2">
+                Tech & Design Stack
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {project.stack.map((s) => (
+                  <span
+                    key={s}
+                    className="px-2.5 py-1 text-xs font-mono rounded bg-sage-200 text-sage-800"
+                  >
+                    {s}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-3 pt-2 border-t border-ivory-400">
+              {project.liveUrl && (
+                <a
+                  href={project.liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-vermilion text-ivory font-bold text-lg hover:bg-vermilion-hover transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion"
+                >
+                  <span>Live Demo</span>
+                  <ExternalLink className="w-4 h-4" />
+                </a>
+              )}
+              {project.repoUrl && (
+                <a
+                  href={project.repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-sage-800 text-ivory text-sm font-medium hover:bg-sage-900 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage-500"
+                >
+                  <GithubIcon className="w-4 h-4" />
+                  <span>View on GitHub</span>
+                </a>
+              )}
+            </div>
           </div>
+        </motion.div>
+      </div>
+    </AnimatePresence>
+  )
+}
+
+export function ProjectsReel() {
+  const [active, setActive] = useState<Project | null>(null)
+  const [paused, setPaused] = useState(false)
+  const [filter, setFilter] = useState<Category>('All')
+
+  const filtered =
+    filter === 'All'
+      ? projects
+      : projects.filter((p) => p.category.toLowerCase().includes(filter.toLowerCase()))
+
+  const reel = [...filtered, ...filtered]
+
+  const handleKeyFocus = useCallback(() => setPaused(true), [])
+  const handleBlur = useCallback(() => setPaused(false), [])
+
+  return (
+    <section
+      id="reel"
+      className="relative overflow-hidden bg-sage pt-10"
+      aria-label="Projects film reel"
+    >
+      {/* Header + category filters */}
+      <div className="max-w-6xl mx-auto px-6 md:px-10 mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <span className="text-xs font-mono uppercase tracking-widest text-ivory/60 block mb-1">
+            Selected work
+          </span>
+          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-ivory">
+            Projects Reel
+          </h2>
         </div>
 
-        {/* Bottom Sprocket Perforation Hole Line */}
-        <div className="sprocket-holes-bottom border-t border-sage-800/80" />
+        <div className="flex flex-wrap gap-1.5 p-1 rounded-full bg-sage-800 border border-ivory/10" role="group" aria-label="Filter projects by role">
+          {CATEGORIES.map((cat) => (
+            <button
+              key={cat}
+              onClick={() => setFilter(cat)}
+              className={`px-3.5 py-1.5 text-xs font-mono rounded-full transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion ${
+                filter === cat
+                  ? 'bg-ivory text-sage font-bold'
+                  : 'text-ivory/70 hover:text-ivory'
+              }`}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
       </div>
 
-      {/* Case Study Slide-Over Drawer */}
-      <CaseStudyDrawer
-        project={activeProject}
-        isOpen={isDrawerOpen}
-        onClose={() => setIsDrawerOpen(false)}
-      />
+      {/* Sprocket holes — top */}
+      <div className="sprocket-holes-top" role="presentation" />
+
+      {/* Reel track */}
+      <div
+        className="film-marquee-container py-4"
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+        onFocus={handleKeyFocus}
+        onBlur={handleBlur}
+      >
+        <div
+          className="film-marquee-track flex gap-6 w-max"
+          style={{
+            animationPlayState: paused ? 'paused' : 'running',
+          }}
+        >
+          {reel.map((project, idx) => (
+            <ProjectCard
+              key={`${project.slug}-${idx}`}
+              project={project}
+              index={idx}
+              total={reel.length}
+              onClick={() => setActive(project)}
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* Sprocket holes — bottom */}
+      <div className="sprocket-holes-bottom" role="presentation" />
+
+      {active && (
+        <DetailPanel project={active} onClose={() => setActive(null)} />
+      )}
     </section>
   )
 }

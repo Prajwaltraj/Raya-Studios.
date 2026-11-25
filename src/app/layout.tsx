@@ -4,50 +4,66 @@ import { ClerkAuthProvider } from '@/components/auth/ClerkAuthProvider'
 import { AnalyticsTracker } from '@/components/analytics/AnalyticsTracker'
 
 export const metadata: Metadata = {
-  title: 'Yashaswi PM × Prajwal T Raj | Full-Stack & UI/UX Product Studio',
+  title: 'RAYA — Full-Stack & UI/UX Studio',
   description:
-    'Full-stack engineering and thoughtful UI/UX design—building fast, intentional digital products from zero to launch. Led by Yashaswi PM (Engineering & AI) and Prajwal T Raj (UI/UX & Product Architecture).',
+    'RAYA is a two-person studio led by Yashaswi PM (full-stack developer) and Prajwal T Raj (UI/UX designer). We build fast, intentional digital products from zero to launch.',
   keywords: [
+    'RAYA studio',
     'Yashaswi PM',
     'Prajwal T Raj',
     'Full-Stack Developer',
-    'AI Engineer',
     'UI/UX Designer',
-    'Product Architect',
     'Next.js',
-    'FastAPI',
+    'Product Studio',
+    'Freelance',
+    'Web Development',
     'Design Systems',
   ],
-  authors: [
-    { name: 'Yashaswi PM' },
-    { name: 'Prajwal T Raj' },
-  ],
+  authors: [{ name: 'Yashaswi PM' }, { name: 'Prajwal T Raj' }],
+  icons: {
+    icon: '/assets/logo.png',
+    apple: '/assets/logo.png',
+  },
   openGraph: {
-    title: 'Yashaswi PM × Prajwal T Raj | Full-Stack & UI/UX Product Studio',
+    title: 'RAYA — Full-Stack & UI/UX Studio',
     description:
-      'Full-stack engineering and thoughtful UI/UX design—building fast, intentional digital products from zero to launch.',
+      'Full-stack engineering and thoughtful UI/UX design — building fast, intentional digital products from zero to launch.',
     type: 'website',
     locale: 'en_US',
-    siteName: 'Yashaswi & Prajwal Studio',
+    siteName: 'RAYA Studio',
+    images: [
+      {
+        url: '/assets/logo.png',
+        width: 1200,
+        height: 630,
+        alt: 'RAYA Studio',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'RAYA — Full-Stack & UI/UX Studio',
+    description: 'Full-stack engineering and thoughtful UI/UX design.',
+    images: ['/assets/logo.png'],
   },
 }
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className="scroll-smooth">
       <head>
+        {/* Inter font — loads at browser runtime; system-ui fallback covers build time */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..800;1,9..144,400..700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap"
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-screen bg-ivory text-sage-900 selection:bg-vermilion selection:text-ivory antialiased">
+      <body
+        className="min-h-screen bg-ivory text-sage antialiased"
+        style={{ fontFamily: 'Inter, system-ui, sans-serif' }}
+      >
         <ClerkAuthProvider>
           <AnalyticsTracker />
           {children}

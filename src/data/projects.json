@@ -1,0 +1,122 @@
+[
+  {
+    "slug": "payguard-ai",
+    "title": "PayGuard AI",
+    "category": "Full-Stack / AI",
+    "role": "Full-Stack Development & ML Engineering",
+    "description": "An online payment fraud detection prototype and digital banking security sandbox built in Python with Streamlit, featuring real-time fraud detection, ledger integrity monitoring, and an interactive transaction dashboard.",
+    "stack": ["Python", "Streamlit", "Scikit-learn"],
+    "liveUrl": "",
+    "repoUrl": "https://github.com/pmyashaswi-hub/payguard-ai",
+    "images": [],
+    "featured": true
+  },
+  {
+    "slug": "aiml-portfolio",
+    "title": "AI/ML Portfolio",
+    "category": "Full-Stack",
+    "role": "Full-Stack Development",
+    "description": "A Next.js and TypeScript portfolio web application showcasing AI and machine learning work.",
+    "stack": ["TypeScript", "Next.js", "React"],
+    "liveUrl": "",
+    "repoUrl": "https://github.com/pmyashaswi-hub/aiml-portfolio",
+    "images": [],
+    "featured": true
+  },
+  {
+    "slug": "nlp-task-1",
+    "title": "NLP Task 1",
+    "category": "AI / NLP",
+    "role": "NLP Engineering",
+    "description": "A Python natural language processing project from Yashaswi PM's GitHub repository.",
+    "stack": ["Python", "NLP"],
+    "liveUrl": "",
+    "repoUrl": "https://github.com/pmyashaswi-hub/NLP_TASK_1",
+    "images": [],
+    "featured": false
+  },
+  {
+    "slug": "eeg-seizure-detection",
+    "title": "EEG Seizure Detection",
+    "category": "AI / Healthcare",
+    "role": "ML Pipeline & Clinical Web Interface",
+    "description": "An end-to-end edge-to-cloud clinical workstation and deep learning system for real-time 256 Hz dual-channel in-ear EEG monitoring, seizure detection, and neurological disorder classification.",
+    "stack": ["Python", "HTML", "Deep Learning"],
+    "liveUrl": "",
+    "repoUrl": "https://github.com/pmyashaswi-hub/eeg-seizure-detection",
+    "images": [],
+    "featured": true
+  },
+  {
+    "slug": "policy-lens",
+    "title": "PolicyLens",
+    "category": "Full-Stack / AI",
+    "role": "Full-Stack Development & RAG Integration",
+    "description": "A verifiable, grounded RAG web application for Indian health insurance policyholders that surfaces waiting periods, sub-limits, exclusions, and IRDAI consumer protections from complex policy documents.",
+    "stack": ["JavaScript", "RAG", "Web App"],
+    "liveUrl": "https://policy-lens-azure.vercel.app",
+    "repoUrl": "https://github.com/pmyashaswi-hub/PolicyLens",
+    "images": [],
+    "featured": true
+  },
+  {
+    "slug": "iron-pulse-fitness",
+    "title": "Iron Pulse Fitness",
+    "category": "Web Design",
+    "role": "Frontend Development & UI Design",
+    "description": "A modern, high-performance gym landing page built with HTML.",
+    "stack": ["HTML", "CSS"],
+    "liveUrl": "",
+    "repoUrl": "https://github.com/pmyashaswi-hub/iron-pulse-fitness",
+    "images": [],
+    "featured": false
+  },
+  {
+    "slug": "cbc-2",
+    "title": "CBC 2.0",
+    "category": "Web App / UI/UX",
+    "role": "UI/UX Design & Frontend Development",
+    "description": "Web portal and event platform for CBC 2.0, built with JavaScript and deployed on Vercel.",
+    "stack": ["JavaScript", "CSS", "Vercel"],
+    "liveUrl": "https://cbc-2-alpha.vercel.app",
+    "repoUrl": "https://github.com/Prajwaltraj/CBC-2",
+    "images": [],
+    "featured": true
+  },
+  {
+    "slug": "contact-manager",
+    "title": "ContactManager",
+    "category": "Full-Stack / UI/UX",
+    "role": "UI/UX Design & Frontend Engineering",
+    "description": "A streamlined, reliable contact management web application built to organize, search, and maintain connections effortlessly.",
+    "stack": ["JavaScript", "React", "Vercel"],
+    "liveUrl": "https://contact-manager-two-psi.vercel.app",
+    "repoUrl": "https://github.com/Prajwaltraj/ContactManager",
+    "images": [],
+    "featured": true
+  },
+  {
+    "slug": "travel-sathiii",
+    "title": "Travel-Sathiii",
+    "category": "Full-Stack / AI",
+    "role": "UI/UX Design & NLP Travel Companion",
+    "description": "A conversational AI travel companion built for Hack4Hour 2026 that uses intent detection and named entity recognition with Scikit-learn and NLTK to handle natural-language trip planning queries.",
+    "stack": ["Python", "Scikit-learn", "NLTK"],
+    "liveUrl": "",
+    "repoUrl": "https://github.com/Prajwaltraj/Travel-Sathiii",
+    "images": [],
+    "featured": true
+  },
+  {
+    "slug": "aayaama",
+    "title": "Aayaama",
+    "category": "UI/UX / Web Design",
+    "role": "UI/UX Design & Styling",
+    "description": "A theater web page designed and styled by Prajwal T Raj.",
+    "stack": ["CSS", "HTML"],
+    "liveUrl": "",
+    "repoUrl": "https://github.com/Prajwaltraj/Aayaama",
+    "images": [],
+    "featured": false
+  }
+]

@@ -2,75 +2,86 @@
 
 import React, { useState, useEffect } from 'react'
 import Link from 'next/link'
+import Image from 'next/image'
 import { usePathname } from 'next/navigation'
-import { Menu, X, ArrowUpRight, ShieldCheck, Sparkles } from 'lucide-react'
-import { ClientSignedIn, ClientSignedOut, ClientSignInButton, ClientUserButton, useClientUser } from '@/components/auth/ClerkAuthProvider'
+import { Menu, X, ArrowUpRight } from 'lucide-react'
 
-const ADMIN_EMAILS = ['prajwaltraj1ga23ai034@gmail.com', 'yashaswi@example.com']
+const NAV_LINKS = [
+  { label: 'About', href: '/#about' },
+  { label: 'Projects', href: '/#reel' },
+  { label: 'Services', href: '/#services' },
+  { label: 'Process', href: '/#process' },
+  { label: 'Contact', href: '/#contact' },
+]
 
 export function Header() {
   const pathname = usePathname()
   const [scrolled, setScrolled] = useState(false)
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const auth = useClientUser()
+  const [mobileOpen, setMobileOpen] = useState(false)
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 40)
-    }
-    window.addEventListener('scroll', handleScroll)
-    return () => window.removeEventListener('scroll', handleScroll)
+    const onScroll = () => setScrolled(window.scrollY > 60)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  // Check if current user is an admin
-  const userEmails = (auth?.user as any)?.emailAddresses?.map((e: any) => e.emailAddress?.toLowerCase()) || []
-  const isAdmin = userEmails.some((email: string) => ADMIN_EMAILS.includes(email))
+  // Close mobile menu on Escape
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && mobileOpen) setMobileOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [mobileOpen])
 
-  const isDarkHero = pathname === '/' && !scrolled
-
-  const navLinks = [
-    { label: 'About', href: '/#about' },
-    { label: 'Reel', href: '/#reel' },
-    { label: 'Services', href: '/#services' },
-    { label: 'Process', href: '/#process' },
-    { label: 'Contact', href: '/#contact' },
-  ]
+  const isHero = false
 
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
-        isDarkHero
-          ? 'bg-sage-950/40 backdrop-blur-md border-b border-sage-800/40 py-4 sm:py-5'
-          : 'bg-ivory/95 backdrop-blur-md border-b border-ivory-400/60 py-3.5 shadow-sm'
+        isHero
+          ? 'bg-sage-950/50 backdrop-blur-md border-b border-ivory/10 py-4'
+          : 'bg-ivory/95 backdrop-blur-md border-b border-ivory-400/60 py-3 shadow-sm'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-6 md:px-10 flex items-center justify-between">
-        {/* Wordmark */}
-        <Link href="/" className="group flex items-center gap-1.5 focus:outline-none">
+      <div className="max-w-7xl mx-auto px-6 md:px-10 flex items-center justify-between gap-6">
+        {/* Logo */}
+        <Link
+          href="/"
+          className="flex items-center gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion rounded"
+          aria-label="RAYA — go to homepage"
+        >
+          <Image
+            src="/assets/logo.png"
+            alt="RAYA studio logo"
+            width={36}
+            height={36}
+            className="rounded-sm object-contain"
+            priority
+          />
           <span
-            className={`font-serif font-bold text-lg md:text-xl tracking-tight transition-colors ${
-              isDarkHero
-                ? 'text-ivory group-hover:text-ivory-200'
-                : 'text-sage-900 group-hover:text-sage-700'
+            className={`font-bold text-lg tracking-tight transition-colors ${
+              isHero ? 'text-ivory' : 'text-sage'
             }`}
+            style={{ fontFamily: 'Inter, system-ui, sans-serif' }}
           >
-            Yashaswi PM <span className={isDarkHero ? 'text-sage-400 font-sans font-normal mx-1' : 'text-sage-400 font-sans font-normal mx-1'}>×</span> Prajwal T Raj
+            RAYA
           </span>
-          <span className="inline-block w-2 h-2 rounded-full bg-vermilion group-hover:scale-125 transition-transform" />
         </Link>
 
-        {/* Desktop Nav */}
+        {/* Desktop nav */}
         <nav
-          className={`hidden lg:flex items-center gap-8 text-sm font-medium transition-colors ${
-            isDarkHero ? 'text-ivory-200' : 'text-sage-700'
+          aria-label="Main navigation"
+          className={`hidden lg:flex items-center gap-7 text-sm font-medium transition-colors ${
+            isHero ? 'text-ivory/80' : 'text-sage-700'
           }`}
         >
-          {navLinks.map((link) => (
+          {NAV_LINKS.map((link) => (
             <Link
               key={link.label}
               href={link.href}
-              className={`py-1 relative transition-colors after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[2px] after:bg-vermilion hover:after:w-full after:transition-all after:duration-200 ${
-                isDarkHero ? 'hover:text-ivory' : 'hover:text-sage-950'
+              className={`relative py-1 transition-colors after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[2px] after:bg-vermilion hover:after:w-full after:transition-all after:duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion rounded ${
+                isHero ? 'hover:text-ivory' : 'hover:text-sage'
               }`}
             >
               {link.label}
@@ -78,123 +89,60 @@ export function Header() {
           ))}
         </nav>
 
-        {/* Action Controls */}
-        <div className="hidden sm:flex items-center gap-3">
-          {/* Admin link badge if admin or in dev */}
-          {isAdmin && (
-            <Link
-              href="/admin"
-              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-mono font-medium rounded-full bg-sage-800 text-ivory hover:bg-sage-900 transition-colors shadow-sm"
-            >
-              <ShieldCheck className="w-3.5 h-3.5 text-vermilion" />
-              <span>Admin</span>
-            </Link>
-          )}
-
-          {/* Clerk Get Noticed / Profile */}
-          <ClientSignedOut>
-            <ClientSignInButton
-              className={`px-3.5 py-2 text-xs font-medium rounded-full transition-all flex items-center gap-1.5 ${
-                isDarkHero
-                  ? 'text-ivory hover:text-ivory border border-sage-600/80 hover:border-ivory hover:bg-sage-800/60 backdrop-blur-xs'
-                  : 'text-sage-800 hover:text-sage-950 border border-sage-300 hover:border-sage-500 hover:bg-ivory-100'
-              }`}
-            />
-          </ClientSignedOut>
-          <ClientSignedIn>
-            <div className="flex items-center gap-2">
-              <span className={`text-xs font-mono hidden xl:inline ${isDarkHero ? 'text-sage-400' : 'text-sage-600'}`}>
-                Noticed Member
-              </span>
-              <ClientUserButton />
-            </div>
-          </ClientSignedIn>
-
-          {/* Primary CTA button */}
-          <a
-            href="/#contact"
-            className="inline-flex items-center gap-1.5 px-5 py-2 text-xs font-medium tracking-wide rounded-full bg-vermilion text-ivory hover:bg-vermilion-hover shadow-md transition-all transform hover:-translate-y-0.5 active:translate-y-0"
-          >
-            <span>Start a Project</span>
-            <ArrowUpRight className="w-3.5 h-3.5" />
-          </a>
-        </div>
-
-        {/* Mobile menu trigger */}
-        <button
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className={`lg:hidden p-2 rounded-lg transition-colors ${
-            isDarkHero
-              ? 'text-ivory hover:bg-sage-800/50'
-              : 'text-sage-800 hover:text-sage-950 hover:bg-ivory-200/50'
-          }`}
-          aria-label="Toggle navigation menu"
+        {/* Desktop CTA */}
+        <a
+          href="/#contact"
+          className="hidden sm:inline-flex items-center gap-1.5 px-5 py-2 text-sm font-bold rounded-full bg-vermilion text-ivory hover:bg-vermilion-hover transition-all transform hover:-translate-y-0.5 shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion"
         >
-          {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          <span>Start a Project</span>
+          <ArrowUpRight className="w-4 h-4" />
+        </a>
+
+        {/* Mobile hamburger */}
+        <button
+          onClick={() => setMobileOpen(!mobileOpen)}
+          className={`lg:hidden p-2 rounded-lg transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion ${
+            isHero
+              ? 'text-ivory hover:bg-sage-800/50'
+              : 'text-sage hover:bg-ivory-200'
+          }`}
+          aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+          aria-expanded={mobileOpen}
+          aria-controls="mobile-nav"
+        >
+          {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
         </button>
       </div>
 
-      {/* Mobile Drawer */}
-      {mobileMenuOpen && (
+      {/* Mobile nav */}
+      {mobileOpen && (
         <div
-          className={`lg:hidden border-b px-6 py-6 animate-in slide-in-from-top-4 shadow-xl ${
-            isDarkHero
+          id="mobile-nav"
+          className={`lg:hidden border-t px-6 py-6 shadow-xl ${
+            isHero
               ? 'bg-sage-950 border-sage-800 text-ivory'
-              : 'bg-ivory border-ivory-400/50 text-sage-900'
+              : 'bg-ivory border-ivory-400 text-sage'
           }`}
         >
-          <nav className="flex flex-col gap-4 text-base font-medium mb-6">
-            {navLinks.map((link) => (
+          <nav className="flex flex-col gap-5 text-base font-medium mb-6" aria-label="Mobile navigation">
+            {NAV_LINKS.map((link) => (
               <Link
                 key={link.label}
                 href={link.href}
-                onClick={() => setMobileMenuOpen(false)}
-                className="py-1 hover:text-vermilion transition-colors"
+                onClick={() => setMobileOpen(false)}
+                className="hover:text-vermilion transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion rounded"
               >
                 {link.label}
               </Link>
             ))}
           </nav>
-
-          <div className={`flex flex-col gap-3 pt-4 border-t ${isDarkHero ? 'border-sage-800' : 'border-ivory-400'}`}>
-            <div className="flex items-center justify-between">
-              <ClientSignedOut>
-                <ClientSignInButton
-                  className={`px-4 py-2 text-xs font-medium rounded-full transition-colors w-full text-center ${
-                    isDarkHero
-                      ? 'text-ivory border border-sage-700 hover:bg-sage-900'
-                      : 'text-sage-800 border border-sage-300 hover:bg-ivory-100'
-                  }`}
-                />
-              </ClientSignedOut>
-              <ClientSignedIn>
-                <div className="flex items-center gap-3">
-                  <ClientUserButton />
-                  <span className={`text-xs font-mono ${isDarkHero ? 'text-sage-400' : 'text-sage-600'}`}>
-                    Noticed Member
-                  </span>
-                </div>
-              </ClientSignedIn>
-            </div>
-
-            <a
-              href="/#contact"
-              onClick={() => setMobileMenuOpen(false)}
-              className="w-full text-center py-2.5 text-xs font-medium rounded-full bg-vermilion text-ivory hover:bg-vermilion-hover transition-colors shadow-sm"
-            >
-              Start a Project
-            </a>
-
-            {isAdmin && (
-              <Link
-                href="/admin"
-                onClick={() => setMobileMenuOpen(false)}
-                className="w-full text-center py-2 text-xs font-mono rounded-full bg-sage-800 text-ivory hover:bg-sage-700 transition-colors"
-              >
-                Go to Admin Dashboard →
-              </Link>
-            )}
-          </div>
+          <a
+            href="/#contact"
+            onClick={() => setMobileOpen(false)}
+            className="block w-full text-center py-3 font-bold text-lg rounded-full bg-vermilion text-ivory hover:bg-vermilion-hover transition-colors shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion"
+          >
+            Start a Project
+          </a>
         </div>
       )}
     </header>

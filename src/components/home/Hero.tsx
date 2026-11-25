@@ -1,123 +1,91 @@
 'use client'
 
-import React, { useState } from 'react'
-import Link from 'next/link'
+import React from 'react'
 import { motion } from 'framer-motion'
-import { ArrowDown, ArrowUpRight, Code2, Palette, Sparkles, Terminal } from 'lucide-react'
-import { STUDIO_META } from '@/data/studio'
+import { ArrowUpRight } from 'lucide-react'
 
 export function Hero() {
-  const [videoError, setVideoError] = useState(false)
-
   return (
-    <section className="relative w-full h-screen min-h-[680px] flex items-center justify-center overflow-hidden bg-sage-950">
-      {/* Background Media: Video with Fallback */}
-      <div className="absolute inset-0 z-0">
-        {!videoError ? (
-          <video
-            autoPlay
-            loop
-            muted
-            playsInline
-            poster="/images/intro-poster.jpg"
-            onError={() => setVideoError(true)}
-            className="w-full h-full object-cover opacity-35 filter brightness-75 contrast-125 scale-105"
-          >
-            <source src="/videos/intro-reel.mp4" type="video/mp4" />
-          </video>
-        ) : null}
+    <section
+      id="hero"
+      className="relative w-full h-screen min-h-[680px] flex items-center justify-center overflow-hidden bg-sage"
+    >
+      {/* Sage gradient background */}
+      <div className="absolute inset-0 bg-gradient-to-br from-sage-800 via-sage to-sage-700" />
+      {/* Subtle texture overlay */}
+      <div className="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_30%_50%,rgba(241,238,227,0.3),transparent_60%)]" />
 
-        {/* Fallback Animated Canvas Grid & Ambient Lighting if video file is not placed */}
-        {videoError && (
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(75,90,80,0.6),rgba(17,20,18,0.95))]">
-            <div className="absolute inset-0 bg-[linear-gradient(to_right,#323c36_1px,transparent_1px),linear-gradient(to_bottom,#323c36_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_50%,#000_70%,transparent_100%)] opacity-25" />
-          </div>
-        )}
-
-        {/* Translucent Deep Sage Editorial Overlay for WCAG AA typography legibility */}
-        <div className="absolute inset-0 bg-sage-900/80 backdrop-blur-[2px]" />
-        
-        {/* Subtle Vermilion Ambient Glow */}
-        <div className="absolute top-1/4 -right-24 w-96 h-96 bg-vermilion/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-20 -left-20 w-80 h-80 bg-sage-600/20 rounded-full blur-3xl pointer-events-none" />
-      </div>
-
-      {/* Content Container */}
+      {/* Content */}
       <div className="relative z-10 max-w-5xl mx-auto px-6 md:px-10 text-center flex flex-col items-center">
-        {/* Editorial Sub-Pill */}
         <motion.div
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
-          className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sage-800/80 border border-sage-700/80 text-ivory text-xs font-mono mb-8 backdrop-blur-sm shadow-sm"
+          className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sage-700/60 border border-ivory/20 text-ivory text-xs font-mono mb-8 backdrop-blur-sm"
         >
           <span className="w-2 h-2 rounded-full bg-vermilion animate-pulse" />
-          <span>Yashaswi PM (Engineering) × Prajwal T Raj (UI/UX)</span>
+          <span>Yashaswi PM × Prajwal T Raj</span>
         </motion.div>
 
-        {/* Headline */}
         <motion.h1
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.15 }}
-          className="font-serif text-3xl sm:text-4xl md:text-5xl lg:text-6xl text-ivory font-bold tracking-tight leading-[1.15] max-w-4xl mb-8"
+          className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl text-ivory font-bold tracking-tight leading-[1.1] max-w-4xl mb-6"
+          style={{ fontFamily: 'Inter, system-ui, sans-serif' }}
         >
-          Full-stack engineering and thoughtful UI/UX design—building fast, intentional digital products from zero to launch.
+          Two people.
+          <br />
+          <span className="text-ivory/70">One studio.</span>
         </motion.h1>
 
-        {/* Value Proposition Subtitle */}
         <motion.p
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.3 }}
-          className="text-base sm:text-lg text-ivory-300 max-w-2xl font-light leading-relaxed mb-10"
+          className="text-base sm:text-lg text-ivory/70 max-w-2xl leading-relaxed mb-10"
         >
-          We bridge backend architecture, machine learning pipelines, and tactile design systems into cohesive web applications that convert.
+          Full-stack engineering and thoughtful UI/UX design — building fast,
+          intentional digital products from zero to launch.
         </motion.p>
 
-        {/* CTAs */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.45 }}
           className="flex flex-col sm:flex-row items-center gap-4"
         >
           <a
             href="#contact"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-vermilion text-ivory font-medium text-sm hover:bg-vermilion-hover transition-all transform hover:-translate-y-0.5 active:translate-y-0 shadow-lg shadow-vermilion/20"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-vermilion text-ivory font-bold text-lg hover:bg-vermilion-hover transition-all transform hover:-translate-y-0.5 shadow-lg shadow-vermilion/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion"
           >
             <span>Start a Project</span>
-            <ArrowUpRight className="w-4 h-4" />
+            <ArrowUpRight className="w-5 h-5" />
           </a>
 
           <a
             href="#reel"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-sage-800/80 hover:bg-sage-800 text-ivory border border-sage-750 text-sm font-medium transition-all"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full border border-ivory/30 text-ivory hover:border-ivory/60 text-sm font-medium transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ivory"
           >
-            <span>Explore Work Reel</span>
+            <span>View Projects</span>
           </a>
         </motion.div>
       </div>
 
-      {/* Pinned Animated Scroll Cue */}
+      {/* Scroll cue */}
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 0.8, duration: 0.8 }}
+        transition={{ delay: 1, duration: 0.8 }}
         className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2"
       >
-        <span className="text-[11px] font-mono tracking-widest uppercase text-ivory-300/70">
-          Scroll
-        </span>
-        <motion.a
-          href="#about"
-          aria-label="Scroll to About section"
-          animate={{ y: [0, 6, 0] }}
+        <motion.div
+          animate={{ y: [0, 8, 0] }}
           transition={{ repeat: Infinity, duration: 1.8, ease: 'easeInOut' }}
-          className="p-2 rounded-full border border-sage-700/60 bg-sage-900/60 text-ivory-300 hover:text-ivory hover:border-vermilion transition-colors"
+          className="w-5 h-8 rounded-full border border-ivory/30 flex items-start justify-center pt-1.5"
         >
-          <ArrowDown className="w-4 h-4" />
-        </motion.a>
+          <span className="w-1 h-2 rounded-full bg-ivory/50" />
+        </motion.div>
       </motion.div>
     </section>
   )

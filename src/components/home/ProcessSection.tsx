@@ -1,109 +1,130 @@
 'use client'
 
-import React from 'react'
-import { motion } from 'framer-motion'
-import { CheckCircle2, ArrowRight, Quote, Sparkles } from 'lucide-react'
-import { PROCESS_STEPS, TESTIMONIALS } from '@/data/studio'
+import React, { useRef } from 'react'
+import { motion, useInView } from 'framer-motion'
+
+const STEPS = [
+  {
+    num: '01',
+    title: 'Discover',
+    desc: 'We align on your goals, users, and constraints. We produce a crisp technical specification and project roadmap so everyone starts from the same page.',
+  },
+  {
+    num: '02',
+    title: 'Design',
+    desc: 'Prajwal leads visual strategy — high-fidelity wireframes, tokenised design systems, and interactive prototypes ready for feedback.',
+  },
+  {
+    num: '03',
+    title: 'Build',
+    desc: 'Yashaswi and Prajwal collaborate in code: typed Next.js interfaces, hardened APIs, database schemas, and smooth animations.',
+  },
+  {
+    num: '04',
+    title: 'Launch',
+    desc: 'We handle production deployment, Lighthouse audits, accessibility verification, and DNS rollout so you go live with confidence.',
+  },
+  {
+    num: '05',
+    title: 'Support',
+    desc: 'Thirty days of post-launch warranty support — monitoring, minor fixes, and guidance so your product stays healthy from day one.',
+  },
+]
 
 export function ProcessSection() {
+  const lineRef = useRef<HTMLDivElement>(null)
+  const inView = useInView(lineRef, { once: true, margin: '-80px' })
+
   return (
-    <section id="process" className="py-28 bg-ivory text-sage-900 border-b border-ivory-400/40 relative">
-      <div className="max-w-7xl mx-auto px-6 md:px-10">
-        {/* Section Heading */}
-        <div className="max-w-3xl mb-16">
+    <section id="process" className="py-28 bg-ivory text-sage">
+      <div className="max-w-6xl mx-auto px-6 md:px-10">
+        {/* Header */}
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-80px' }}
+          transition={{ duration: 0.6 }}
+          className="mb-16"
+        >
           <span className="text-xs font-mono uppercase tracking-widest text-vermilion font-semibold block mb-2">
-            04 • Studio Workflow & Process
+            How we work
           </span>
-          <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-sage-900 mb-4">
-            Transparent 4-Step Execution
+          <h2 className="text-4xl sm:text-5xl font-bold tracking-tight text-sage">
+            Process
           </h2>
-          <p className="text-base text-sage-700 font-normal leading-relaxed">
-            Every engagement follows a structured, milestone-driven sprint cycle designed to eliminate surprises and maintain continuous momentum.
-          </p>
-        </div>
+        </motion.div>
 
-        {/* 4 Steps Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-24">
-          {PROCESS_STEPS.map((step, idx) => (
-            <div
-              key={step.step}
-              className="flex flex-col justify-between p-6 rounded-2xl bg-ivory-100 border border-ivory-400/80 shadow-sm hover:border-sage-400 transition-all group"
-            >
-              <div>
-                <div className="flex items-center justify-between mb-4">
-                  <span className="font-serif text-3xl font-bold text-sage-400 group-hover:text-vermilion transition-colors">
-                    {step.step}
-                  </span>
-                  <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-sage-200 text-sage-800">
-                    {step.timeline}
-                  </span>
-                </div>
-
-                <h3 className="font-serif text-xl font-bold text-sage-900 mb-2">
-                  {step.title}
-                </h3>
-                <p className="text-xs text-sage-700 leading-relaxed font-normal mb-6">
-                  {step.description}
-                </p>
-              </div>
-
-              {/* Deliverables List */}
-              <div className="pt-4 border-t border-ivory-400/60">
-                <span className="text-[10px] font-mono uppercase tracking-wider text-sage-500 block mb-2">
-                  Sprint Deliverables:
-                </span>
-                <ul className="space-y-1.5 text-xs text-sage-800">
-                  {step.deliverables.map((item, i) => (
-                    <li key={i} className="flex items-center gap-1.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-vermilion shrink-0" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Testimonials Editorial Section */}
-        <div>
-          <div className="max-w-2xl mb-10">
-            <span className="text-xs font-mono uppercase tracking-widest text-vermilion font-semibold block mb-1">
-              Endorsements & Collaborative Outcomes
-            </span>
-            <h3 className="font-serif text-2xl sm:text-3xl font-bold text-sage-900">
-              Trusted by Technical Teams
-            </h3>
+        {/* Desktop — horizontal timeline */}
+        <div className="hidden lg:block" ref={lineRef}>
+          {/* Connecting line */}
+          <div className="relative mb-8 mx-8">
+            <div className="absolute top-4 left-0 right-0 h-0.5 bg-ivory-400" />
+            {/* Animated fill */}
+            <motion.div
+              className="absolute top-4 left-0 h-0.5 bg-vermilion origin-left"
+              initial={{ scaleX: 0 }}
+              animate={inView ? { scaleX: 1 } : { scaleX: 0 }}
+              transition={{ duration: 1.2, ease: 'easeInOut' }}
+              style={{ right: 0 }}
+            />
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            {TESTIMONIALS.map((t) => (
-              <div
-                key={t.id}
-                className="relative p-8 rounded-2xl bg-sage-900 text-ivory border border-sage-800 flex flex-col justify-between shadow-card"
+          <div className="grid grid-cols-5 gap-6">
+            {STEPS.map((step, i) => (
+              <motion.div
+                key={step.num}
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: '-40px' }}
+                transition={{ duration: 0.5, delay: i * 0.1 }}
+                className="flex flex-col"
               >
-                <div>
-                  <Quote className="w-8 h-8 text-vermilion/40 mb-4" />
-                  <p className="font-serif text-lg text-ivory-100 italic leading-relaxed mb-6">
-                    &ldquo;{t.quote}&rdquo;
-                  </p>
-                </div>
-
-                <div className="pt-4 border-t border-sage-800 flex items-center justify-between">
-                  <div>
-                    <h4 className="text-sm font-bold text-ivory">{t.author}</h4>
-                    <p className="text-xs font-mono text-sage-400">
-                      {t.role} • {t.organization}
-                    </p>
+                {/* Step dot */}
+                <div className="flex justify-center mb-5">
+                  <div className="w-8 h-8 rounded-full border-2 border-sage flex items-center justify-center bg-ivory z-10">
+                    <span className="text-xs font-bold text-sage">{step.num}</span>
                   </div>
-
-                  {t.isPlaceholder && (
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-sage-800 text-sage-400 border border-sage-700">
-                      Client Review
-                    </span>
-                  )}
                 </div>
-              </div>
+                <h3 className="text-base font-bold text-sage mb-2 text-center">
+                  {step.title}
+                </h3>
+                <p className="text-xs text-sage-700 leading-relaxed text-center">
+                  {step.desc}
+                </p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+
+        {/* Mobile — vertical timeline */}
+        <div className="lg:hidden relative pl-8">
+          <div className="absolute left-3.5 top-0 bottom-0 w-0.5 bg-ivory-400" />
+          <motion.div
+            className="absolute left-3.5 top-0 w-0.5 bg-vermilion origin-top"
+            initial={{ scaleY: 0 }}
+            whileInView={{ scaleY: 1 }}
+            viewport={{ once: true, margin: '-80px' }}
+            transition={{ duration: 1.2, ease: 'easeInOut' }}
+            style={{ bottom: 0 }}
+          />
+
+          <div className="space-y-10">
+            {STEPS.map((step, i) => (
+              <motion.div
+                key={step.num}
+                initial={{ opacity: 0, x: -16 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true, margin: '-40px' }}
+                transition={{ duration: 0.5, delay: i * 0.08 }}
+                className="relative"
+              >
+                {/* Dot */}
+                <div className="absolute -left-8 top-0.5 w-7 h-7 rounded-full border-2 border-sage bg-ivory flex items-center justify-center">
+                  <span className="text-[10px] font-bold text-sage">{step.num}</span>
+                </div>
+                <h3 className="text-lg font-bold text-sage mb-1">{step.title}</h3>
+                <p className="text-sm text-sage-700 leading-relaxed">{step.desc}</p>
+              </motion.div>
             ))}
           </div>
         </div>

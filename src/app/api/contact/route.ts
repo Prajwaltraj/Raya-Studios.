@@ -1,37 +1,81 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { prisma } from '@/lib/prisma'
-import { contactFormSchema } from '@/lib/schemas'
+import { z } from 'zod'
 
-// Simple in-memory IP rate limiter: 5 submissions per 10 minutes
-const ipRateLimitMap = new Map<string, { count: number; expiresAt: number }>()
+// ── Rate limiter: 5 requests per 15 minutes per IP ──
+const rateMap = new Map<string, { count: number; expiresAt: number }>()
 
 function checkRateLimit(ip: string): boolean {
   const now = Date.now()
-  const windowMs = 10 * 60 * 1000 // 10 minutes
-  const maxRequests = 5
+  const windowMs = 15 * 60 * 1000 // 15 minutes
+  const max = 5
 
-  const record = ipRateLimitMap.get(ip)
-  if (!record || now > record.expiresAt) {
-    ipRateLimitMap.set(ip, { count: 1, expiresAt: now + windowMs })
+  const rec = rateMap.get(ip)
+  if (!rec || now > rec.expiresAt) {
+    rateMap.set(ip, { count: 1, expiresAt: now + windowMs })
     return true
   }
-
-  if (record.count >= maxRequests) {
-    return false
-  }
-
-  record.count += 1
+  if (rec.count >= max) return false
+  rec.count += 1
   return true
 }
 
-// Basic HTML sanitization function
-function sanitize(input: string): string {
-  return input
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#x27;')
+// ── Zod schema ──
+const schema = z.object({
+  name: z.string().trim().min(2).max(100),
+  email: z.string().trim().email(),
+  services: z.array(z.string()).min(1),
+  currency: z.enum(['INR', 'USD']).default('INR'),
+  budgetRange: z.string().min(1),
+  addOns: z.array(z.string()).default([]),
+  timeline: z.string().min(1),
+  brief: z.string().trim().min(10).max(3000),
+  clerkUserId: z.string().optional(),
+  website_url: z.string().optional(), // honeypot
+})
+
+// ── Simple sanitise ──
+function sanitise(s: string) {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+}
+
+// ── Nodemailer (optional SMTP) ──
+async function sendEmail(data: z.infer<typeof schema>) {
+  const smtpHost = process.env.SMTP_HOST
+  const smtpPort = Number(process.env.SMTP_PORT) || 587
+  const smtpUser = process.env.SMTP_USER
+  const smtpPass = process.env.SMTP_PASS
+  const contactTo = process.env.CONTACT_TO || smtpUser
+
+  if (!smtpHost || !smtpUser || !smtpPass) {
+    // Dev fallback — log to console
+    console.log('[RAYA contact form] New inquiry (SMTP not configured):')
+    console.log(JSON.stringify(data, null, 2))
+    return
+  }
+
+  // Lazy-load nodemailer to avoid import errors if not installed
+  const nodemailer = await import('nodemailer')
+  const transporter = nodemailer.createTransport({
+    host: smtpHost,
+    port: smtpPort,
+    secure: smtpPort === 465,
+    auth: { user: smtpUser, pass: smtpPass },
+  })
+
+  await transporter.sendMail({
+    from: `"RAYA Contact Form" <${smtpUser}>`,
+    to: contactTo,
+    replyTo: data.email,
+    subject: `New inquiry from ${sanitise(data.name)} — ${data.services.join(', ')}`,
+    text: [
+      `Name: ${data.name}`,
+      `Email: ${data.email}`,
+      `Services: ${data.services.join(', ')}`,
+      `Budget: ${data.budgetRange}`,
+      `Timeline: ${data.timeline}`,
+      `\nMessage:\n${data.brief}`,
+    ].join('\n'),
+  })
 }
 
 export async function POST(req: NextRequest) {
@@ -41,93 +85,66 @@ export async function POST(req: NextRequest) {
       req.headers.get('x-real-ip') ||
       '127.0.0.1'
 
-    // Rate limiting check
     if (!checkRateLimit(ip)) {
       return NextResponse.json(
-        { error: 'Too many submissions from this IP address. Please wait 10 minutes before trying again.' },
+        { error: 'Too many submissions. Please wait 15 minutes before trying again.' },
         { status: 429 }
       )
     }
 
     const body = await req.json()
+    const parsed = schema.safeParse(body)
 
-    // Validate with Zod
-    const parsed = contactFormSchema.safeParse(body)
     if (!parsed.success) {
-      const errorMsg = parsed.error.errors.map((e) => e.message).join(', ')
-      return NextResponse.json({ error: errorMsg }, { status: 400 })
+      const msg = parsed.error.errors.map((e) => e.message).join(', ')
+      return NextResponse.json({ error: msg }, { status: 400 })
     }
 
-    const {
-      name,
-      email,
-      services,
-      currency,
-      budgetRange,
-      addOns,
-      timeline,
-      brief,
-      clerkUserId,
-      website_url,
-    } = parsed.data
+    const data = parsed.data
 
-    // Honeypot spam check
-    if (website_url && website_url.trim().length > 0) {
-      // Silently accept honeypot triggers to fool bots without persisting
+    // Honeypot check
+    if (data.website_url && data.website_url.trim().length > 0) {
       return NextResponse.json({ success: true, message: 'Inquiry received.' })
     }
 
-    const isClerkVerified = Boolean(clerkUserId && clerkUserId.trim() !== '')
+    // Persist to DB (Prisma)
+    try {
+      const { prisma } = await import('@/lib/prisma')
+      await prisma.contactLead.create({
+        data: {
+          name: sanitise(data.name),
+          email: sanitise(data.email.toLowerCase()),
+          services: JSON.stringify(data.services),
+          currency: data.currency,
+          budgetRange: sanitise(data.budgetRange),
+          addOns: JSON.stringify(data.addOns),
+          timeline: sanitise(data.timeline),
+          brief: sanitise(data.brief),
+          clerkUserId: data.clerkUserId || null,
+          isClerkVerified: Boolean(data.clerkUserId),
+          status: 'New',
+        },
+      })
+    } catch (dbErr) {
+      console.error('[RAYA contact] DB write failed:', dbErr)
+      // Don't block the user — still send email
+    }
 
-    // Persist to Prisma ContactLead table
-    const lead = await prisma.contactLead.create({
-      data: {
-        name: sanitize(name),
-        email: sanitize(email.toLowerCase()),
-        services: JSON.stringify(services),
-        currency: currency || 'INR',
-        budgetRange: sanitize(budgetRange),
-        addOns: JSON.stringify(addOns || []),
-        timeline: sanitize(timeline),
-        brief: sanitize(brief),
-        clerkUserId: clerkUserId || null,
-        isClerkVerified,
-        status: 'New',
-      },
-    })
-
-    // If signed in, update/create NoticedVisitor record
-    if (clerkUserId) {
-      try {
-        await prisma.noticedVisitor.upsert({
-          where: { clerkUserId },
-          update: {
-            email: sanitize(email.toLowerCase()),
-            name: sanitize(name),
-            lastSeenAt: new Date(),
-            visitCount: { increment: 1 },
-          },
-          create: {
-            clerkUserId,
-            email: sanitize(email.toLowerCase()),
-            name: sanitize(name),
-            visitCount: 1,
-          },
-        })
-      } catch (upsertErr) {
-        console.error('Error updating noticed visitor on lead submit:', upsertErr)
-      }
+    // Send email
+    try {
+      await sendEmail(data)
+    } catch (mailErr) {
+      console.error('[RAYA contact] Email failed:', mailErr)
     }
 
     return NextResponse.json({
       success: true,
-      leadId: lead.id,
-      message: 'Inquiry received successfully. Yashaswi and Prajwal will reply within 24 hours.',
+      message: 'Inquiry received. Yashaswi and Prajwal will reply within 24 hours.',
     })
-  } catch (error: any) {
-    console.error('Contact submission error:', error)
+  } catch (err: any) {
+    console.error('[RAYA contact] Error:', err)
     return NextResponse.json(
-      { error: 'Failed to process inquiry. Please try again or reach out directly via email.' },
+      { error: 'Failed to process inquiry. Please try again or email us directly.' },
       { status: 500 }
     )
   }
