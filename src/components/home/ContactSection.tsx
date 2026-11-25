@@ -90,7 +90,7 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
     }`
 
   return (
-    <section id="contact" className="py-28 bg-ivory text-sage">
+    <section id="contact" className="min-h-screen flex flex-col justify-center snap-start py-24 bg-ivory text-sage">
       <div className="max-w-6xl mx-auto px-6 md:px-10">
         <motion.div
           initial={{ opacity: 0, y: 24 }}

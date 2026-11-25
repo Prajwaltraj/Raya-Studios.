@@ -11,6 +11,7 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-snap-type: y proximity;
   background-color: #F1EEE3;
   color: #4B5A50;
 }
@@ -85,5 +86,59 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* ── Kollektiva-style text fadeIn ── */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ── 3D Ring ambient petals & motes ── */
+@keyframes ring-petal-drift {
+  0% {
+    opacity: 0;
+    transform: translate(-4vw, -8vh) rotate(0deg);
+  }
+  10% {
+    opacity: 0.75;
+  }
+  50% {
+    transform: translate(10vw, 14vh) rotate(220deg);
+  }
+  90% {
+    opacity: 0.75;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(24vw, 34vh) rotate(460deg);
+  }
+}
+
+@keyframes ring-mote-float {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  20% {
+    opacity: 0.85;
+  }
+  50% {
+    opacity: 0.5;
+    transform: translate(12px, -7vh) scale(1);
+  }
+  80% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-6px, -16vh) scale(0.7);
   }
 }

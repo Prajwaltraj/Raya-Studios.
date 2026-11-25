@@ -1,205 +1,147 @@
 'use client'
 
-import React from 'react'
-import Image from 'next/image'
-import { motion } from 'framer-motion'
-import { GithubIcon, LinkedinIcon } from '@/components/icons/SocialIcons'
+import React, { useState } from 'react'
 
-const fadeUp = {
-  hidden: { opacity: 0, y: 24 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.6 } },
+interface FounderSlide {
+  name: string
+  role: string
+  image: string
+  bgClass?: string
+  description: string
+  github: string
 }
 
+const SLIDES: FounderSlide[] = [
+  {
+    name: 'Yashaswi PM',
+    role: 'Full-Stack Developer',
+    image: '/assets/yashaswi.webp',
+    description:
+      'Yashaswi builds full-stack web applications, from fast, clean front ends to reliable APIs and data pipelines. He cares about performance, clear code, and products people enjoy using.',
+    github: 'https://github.com/pmyashaswi-hub',
+  },
+  {
+    name: 'Prajwal T Raj',
+    role: 'UI/UX Designer',
+    image: '/assets/prajwal.webp',
+    bgClass: 'md:translate-x-[4%] md:scale-[1.08]',
+    description:
+      'Prajwal designs interfaces that are simple to use and pleasant to look at. He turns research and ideas into clear layouts, prototypes, and design systems that developers can build from directly.',
+    github: 'https://github.com/Prajwaltraj',
+  },
+]
+
 export function AboutFounders() {
+  const [active, setActive] = useState(0)
+  const slide = SLIDES[active]
+
   return (
-    <section id="about" className="pt-32 pb-28 bg-ivory text-sage">
-      <div className="max-w-6xl mx-auto px-6 md:px-10">
-        {/* Eyebrow + heading */}
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: '-80px' }}
-          variants={{ visible: { transition: { staggerChildren: 0.1 } } }}
-          className="mb-16 text-center"
-        >
-          <motion.span variants={fadeUp} className="text-xs font-mono uppercase tracking-widest text-vermilion font-semibold block mb-3">
-            Who we are
-          </motion.span>
-          <motion.h1 variants={fadeUp} className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-sage leading-tight">
-            Two people. One studio.
-          </motion.h1>
-        </motion.div>
-
-        {/* Blended portrait — desktop side-by-side, mobile stacked */}
+    <section
+      id="about"
+      className="relative h-screen min-h-[680px] w-full overflow-hidden snap-start bg-sage-950 text-ivory"
+      aria-label="About the founders"
+    >
+      {/* Full-bleed 16:9 background portraits with 700ms opacity crossfade */}
+      {SLIDES.map((s, idx) => (
         <div
-          className="relative mx-auto mb-20"
-          style={{ maxWidth: 820, height: 'clamp(320px, 68vh, 640px)' }}
-          aria-label="Yashaswi PM and Prajwal T Raj, founders of RAYA studio"
-        >
-          {/* Desktop layout: grid with overlap */}
-          <div className="hidden md:grid grid-cols-2 w-full h-full">
-            {/* Yashaswi — feathered right edge */}
-            <div
-              className="relative overflow-hidden"
-              style={{
-                maskImage:
-                  'linear-gradient(to right, black 60%, transparent 100%)',
-                WebkitMaskImage:
-                  'linear-gradient(to right, black 60%, transparent 100%)',
-              }}
-            >
-              <Image
-                src="/assets/yashaswi.jpg"
-                alt="Yashaswi PM — Full-Stack Developer"
-                fill
-                className="object-cover object-center"
-                priority
-                sizes="(max-width: 820px) 50vw, 410px"
-              />
-            </div>
-            {/* Prajwal — feathered left edge */}
-            <div
-              className="relative overflow-hidden"
-              style={{
-                maskImage:
-                  'linear-gradient(to left, black 60%, transparent 100%)',
-                WebkitMaskImage:
-                  'linear-gradient(to left, black 60%, transparent 100%)',
-              }}
-            >
-              <Image
-                src="/assets/prajwal.jpg"
-                alt="Prajwal T Raj — UI/UX Designer"
-                fill
-                className="object-cover object-center"
-                sizes="(max-width: 820px) 50vw, 410px"
-              />
-            </div>
-          </div>
+          key={s.name}
+          className={`absolute inset-0 bg-cover bg-center bg-no-repeat transition-opacity duration-700 ease-out ${s.bgClass ?? ''}`}
+          style={{
+            backgroundImage: `url('${s.image}')`,
+            opacity: idx === active ? 1 : 0,
+          }}
+          aria-hidden={idx !== active}
+        />
+      ))}
 
-          {/* Mobile stacked layout */}
-          <div className="flex md:hidden flex-col h-full gap-2">
-            <div
-              className="relative flex-1 overflow-hidden rounded-xl"
-              style={{
-                maskImage: 'linear-gradient(to bottom, black 70%, transparent 100%)',
-                WebkitMaskImage: 'linear-gradient(to bottom, black 70%, transparent 100%)',
-              }}
-            >
-              <Image
-                src="/assets/yashaswi.jpg"
-                alt="Yashaswi PM — Full-Stack Developer"
-                fill
-                className="object-cover object-top"
-                priority
-                sizes="100vw"
-              />
-            </div>
-            <div
-              className="relative flex-1 overflow-hidden rounded-xl"
-              style={{
-                maskImage: 'linear-gradient(to top, black 70%, transparent 100%)',
-                WebkitMaskImage: 'linear-gradient(to top, black 70%, transparent 100%)',
-              }}
-            >
-              <Image
-                src="/assets/prajwal.jpg"
-                alt="Prajwal T Raj — UI/UX Designer"
-                fill
-                className="object-cover object-top"
-                sizes="100vw"
-              />
-            </div>
-          </div>
+      {/* Soft sage gradient overlay so ivory text remains crisp */}
+      <div className="absolute inset-0 bg-gradient-to-b from-sage-950/60 via-sage-900/20 to-sage-950/80 pointer-events-none" />
+
+      {/* Content layer */}
+      <div className="relative z-10 flex h-full flex-col justify-between px-6 pb-8 pt-24 sm:px-10 sm:pb-10 sm:pt-28 lg:px-16">
+        {/* Top zone — static headline + active bio */}
+        <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between md:gap-16">
+          <h1 className="max-w-md lg:max-w-lg text-3xl sm:text-5xl lg:text-6xl font-bold leading-[1.1] tracking-tight text-ivory">
+            RAYA is the studio you build with each&nbsp;day
+          </h1>
+
+          <p
+            key={slide.name}
+            className="max-w-xs text-sm sm:text-base font-medium leading-relaxed text-ivory/85 md:pt-2 animate-[fadeIn_0.5s_ease]"
+          >
+            {slide.description}
+          </p>
         </div>
 
-        {/* Bio cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {/* Yashaswi */}
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: '-60px' }}
-            variants={fadeUp}
-            className="p-8 rounded-2xl bg-ivory-100 border border-ivory-400/60 hover:border-sage-400 transition-colors"
-          >
-            <div className="mb-4">
-              <span className="text-sm font-bold text-sage border-b-2 border-vermilion pb-0.5">
-                Full-Stack Developer
-              </span>
-            </div>
-            <h3 className="text-2xl font-bold text-sage mb-3">Yashaswi PM</h3>
-            <p className="text-sm text-sage-700 leading-relaxed mb-5">
-              I build full-stack web applications, from fast, clean front ends
-              to reliable APIs and data pipelines. I care about performance,
-              clear code, and products people enjoy using.
-            </p>
-            <div className="flex flex-wrap gap-1.5 mb-6">
-              {['Next.js & TypeScript', 'Python & FastAPI', 'AI / RAG Pipelines', 'SQL & Prisma'].map((tag) => (
-                <span key={tag} className="px-2.5 py-1 text-[11px] font-mono rounded-md bg-sage/10 text-sage-800">
-                  {tag}
-                </span>
-              ))}
-            </div>
-            <div className="flex items-center justify-between pt-4 border-t border-ivory-400/60">
-              <a
-                href="https://github.com/pmyashaswi-hub"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 text-xs font-mono text-sage-700 hover:text-vermilion transition-colors"
-                aria-label="Yashaswi PM on GitHub"
-              >
-                <GithubIcon className="w-4 h-4" />
-                <span>github.com/pmyashaswi-hub</span>
-              </a>
-              <a href="#reel" className="text-xs font-mono font-semibold text-sage hover:text-vermilion transition-colors">
-                Engineering work →
-              </a>
-            </div>
-          </motion.div>
+        {/* Bottom zone — avatar picker + meta footer */}
+        <div className="flex flex-col gap-6 sm:gap-8">
+          {/* Avatar picker row */}
+          <div className="flex items-end gap-3 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:overflow-visible sm:pb-0">
+            {SLIDES.map((s, idx) => {
+              const isActive = idx === active
+              return (
+                <button
+                  key={s.name}
+                  type="button"
+                  onClick={() => setActive(idx)}
+                  aria-label={`Show ${s.name}`}
+                  aria-pressed={isActive}
+                  className="flex shrink-0 flex-col items-center gap-2 focus-visible:outline-none group"
+                >
+                  {/* Active indicator dot */}
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full bg-vermilion transition-opacity duration-300 ${
+                      isActive ? 'opacity-100' : 'opacity-0'
+                    }`}
+                  />
+                  {/* Circular thumbnail */}
+                  <span
+                    className={`block h-12 w-12 sm:h-14 sm:w-14 overflow-hidden rounded-full transition-all duration-300 ${
+                      isActive
+                        ? 'ring-2 ring-vermilion ring-offset-2 ring-offset-sage-950'
+                        : 'opacity-70 hover:opacity-100 ring-1 ring-ivory/30'
+                    }`}
+                  >
+                    <img
+                      src={s.image}
+                      alt={s.name}
+                      className="h-full w-full object-cover object-center"
+                    />
+                  </span>
+                </button>
+              )
+            })}
+          </div>
 
-          {/* Prajwal */}
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: '-60px' }}
-            variants={{ ...fadeUp, visible: { ...fadeUp.visible, transition: { duration: 0.6, delay: 0.1 } } }}
-            className="p-8 rounded-2xl bg-ivory-100 border border-ivory-400/60 hover:border-sage-400 transition-colors"
-          >
-            <div className="mb-4">
-              <span className="text-sm font-bold text-sage border-b-2 border-vermilion pb-0.5">
-                UI/UX Designer
-              </span>
-            </div>
-            <h3 className="text-2xl font-bold text-sage mb-3">Prajwal T Raj</h3>
-            <p className="text-sm text-sage-700 leading-relaxed mb-5">
-              I design interfaces that are simple to use and pleasant to look
-              at. I turn research and ideas into clear layouts, prototypes, and
-              design systems that developers can build from directly.
-            </p>
-            <div className="flex flex-wrap gap-1.5 mb-6">
-              {['Figma & Design Systems', 'Wireframes & Prototypes', 'UI Motion', 'WCAG AA'].map((tag) => (
-                <span key={tag} className="px-2.5 py-1 text-[11px] font-mono rounded-md bg-sage/10 text-sage-800">
-                  {tag}
-                </span>
-              ))}
-            </div>
-            <div className="flex items-center justify-between pt-4 border-t border-ivory-400/60">
-              <a
-                href="https://github.com/Prajwaltraj"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 text-xs font-mono text-sage-700 hover:text-vermilion transition-colors"
-                aria-label="Prajwal T Raj on GitHub"
-              >
-                <GithubIcon className="w-4 h-4" />
-                <span>github.com/Prajwaltraj</span>
-              </a>
-              <a href="#reel" className="text-xs font-mono font-semibold text-sage hover:text-vermilion transition-colors">
-                Design work →
-              </a>
-            </div>
-          </motion.div>
+          {/* Meta footer */}
+          <div className="border-t border-ivory/25 pt-5 flex flex-wrap items-center justify-between gap-4 text-sm font-medium">
+            <span
+              key={`name-${slide.name}`}
+              className="text-ivory font-semibold animate-[fadeIn_0.5s_ease]"
+            >
+              {slide.name}
+            </span>
+
+            <span
+              key={`role-${slide.role}`}
+              className="hidden sm:inline text-ivory/80"
+            >
+              {slide.role}
+            </span>
+
+            <span className="hidden md:inline text-ivory/75">
+              Two founders. One studio.
+            </span>
+
+            <a
+              href={slide.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-ivory underline decoration-vermilion underline-offset-4 transition-colors hover:text-vermilion"
+            >
+              GitHub
+            </a>
+          </div>
         </div>
       </div>
     </section>

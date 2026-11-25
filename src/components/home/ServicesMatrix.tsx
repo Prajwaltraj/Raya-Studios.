@@ -73,7 +73,7 @@ export function ServicesMatrix({ onSelectService }: { onSelectService?: (key: st
   }
 
   return (
-    <section id="services" className="py-28 bg-ivory text-sage">
+    <section id="services" className="min-h-screen flex flex-col justify-center snap-start py-24 bg-ivory text-sage">
       <div className="max-w-6xl mx-auto px-6 md:px-10">
         {/* Studio Proof Strip */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-20 p-6 rounded-2xl bg-sage text-ivory">

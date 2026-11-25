@@ -1,9 +1,9 @@
 'use client'
 
 import React, { useRef, useState, useEffect, useCallback } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import Image from 'next/image'
-import { X, ExternalLink, Code2, Layout } from 'lucide-react'
+import { X, ExternalLink, Code2, Layout, ChevronLeft, ChevronRight } from 'lucide-react'
 import { GithubIcon } from '@/components/icons/SocialIcons'
 import projectsData from '@/data/projects.json'
 
@@ -20,110 +20,36 @@ export interface Project {
   featured: boolean
 }
 
-const projects: Project[] = projectsData as Project[]
+const baseProjects: Project[] = projectsData as Project[]
+// Fill 16 cylindrical ring slots cleanly from our GitHub projects
+const SLOTS = 16
+const ringProjects: Project[] = Array.from({ length: SLOTS }, (_, i) => baseProjects[i % baseProjects.length])
+
 const CATEGORIES = ['All', 'Full-Stack', 'AI', 'UI/UX'] as const
 type Category = (typeof CATEGORIES)[number]
 
-function ProjectCard({
-  project,
-  index,
-  total,
-  onClick,
-}: {
-  project: Project
-  index: number
-  total: number
-  onClick: () => void
-}) {
-  const hasImage = project.images && project.images.length > 0
-  const half = Math.max(1, total / 2)
-  const caption = `${String((index % half) + 1).padStart(2, '0')} / ${String(half).padStart(2, '0')}`
-  const isDesign = project.category.toLowerCase().includes('ui/ux') || project.category.toLowerCase().includes('design')
+// Ambient floating motes & petals inside the rounded sage stage
+const PETALS = [
+  { left: 6, top: 14, w: 9, dur: 26, delay: 0 },
+  { left: 18, top: 8, w: 7, dur: 31, delay: -10 },
+  { left: 32, top: 22, w: 8, dur: 28, delay: -18 },
+  { left: 48, top: 12, w: 6, dur: 34, delay: -6 },
+  { left: 64, top: 26, w: 9, dur: 25, delay: -14 },
+  { left: 78, top: 10, w: 7, dur: 30, delay: -22 },
+  { left: 90, top: 20, w: 8, dur: 27, delay: -4 },
+  { left: 24, top: 44, w: 7, dur: 32, delay: -16 },
+  { left: 72, top: 48, w: 8, dur: 29, delay: -9 },
+]
 
-  return (
-    <button
-      className="group relative shrink-0 w-[300px] sm:w-[380px] rounded-lg overflow-hidden border-2 border-sage-700 hover:border-vermilion focus-visible:border-vermilion focus-visible:outline-none transition-colors duration-200 cursor-pointer bg-sage-900 text-left"
-      style={{ aspectRatio: '16/9' }}
-      onClick={onClick}
-      aria-label={`Open project: ${project.title}`}
-    >
-      {hasImage ? (
-        <Image
-          src={project.images[0]}
-          alt={project.title}
-          fill
-          className="object-cover transition-transform duration-300 group-hover:scale-105"
-          sizes="380px"
-        />
-      ) : (
-        /* Stylized wireframe / terminal cover so every frame looks intentional */
-        <div className="absolute inset-0 flex flex-col justify-between p-4 bg-gradient-to-br from-sage-800 via-sage-900 to-sage-950">
-          {/* Top bar: window dots + live/category pill */}
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-vermilion/80" />
-              <span className="w-2 h-2 rounded-full bg-ivory/30" />
-              <span className="w-2 h-2 rounded-full bg-ivory/30" />
-            </div>
-            <div className="flex items-center gap-1.5">
-              {project.liveUrl && (
-                <span className="px-2 py-0.5 text-[9px] font-mono uppercase tracking-wider rounded-full bg-vermilion text-ivory font-bold">
-                  Live
-                </span>
-              )}
-              <span className="px-2 py-0.5 text-[9px] font-mono rounded bg-sage-700/70 text-ivory/70 flex items-center gap-1">
-                {isDesign ? <Layout className="w-2.5 h-2.5" /> : <Code2 className="w-2.5 h-2.5" />}
-                {project.category}
-              </span>
-            </div>
-          </div>
-
-          {/* Center preview: title + subtle wireframe lines */}
-          <div className="my-auto">
-            <h3 className="text-lg sm:text-xl font-bold text-ivory leading-tight mb-1 group-hover:text-ivory-100">
-              {project.title}
-            </h3>
-            <p className="text-[11px] text-ivory/60 line-clamp-2 leading-snug">
-              {project.description}
-            </p>
-          </div>
-
-          {/* Bottom: stack tags + caption */}
-          <div className="flex items-center justify-between gap-2 pt-2 border-t border-ivory/10">
-            <div className="flex flex-wrap gap-1">
-              {project.stack.slice(0, 3).map((s) => (
-                <span
-                  key={s}
-                  className="px-1.5 py-0.5 text-[9px] font-mono rounded bg-sage-800 text-ivory/80 border border-ivory/10"
-                >
-                  {s}
-                </span>
-              ))}
-            </div>
-            <span className="text-[10px] font-mono text-ivory/40 tracking-widest shrink-0">
-              {caption}
-            </span>
-          </div>
-        </div>
-      )}
-
-      {/* Hover overlay for image cards */}
-      {hasImage && (
-        <div className="absolute inset-0 bg-gradient-to-t from-sage-950/90 via-sage-950/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex flex-col justify-end p-4">
-          <span className="text-[10px] font-mono uppercase tracking-widest text-ivory/60 mb-1">
-            {caption}
-          </span>
-          <span className="text-sm font-bold text-ivory leading-tight">
-            {project.title}
-          </span>
-          <span className="text-[10px] font-mono text-ivory/70 mt-0.5">
-            {project.category}
-          </span>
-        </div>
-      )}
-    </button>
-  )
-}
+const MOTES = [
+  { left: 10, top: 64, size: 10, dur: 14, delay: -2 },
+  { left: 25, top: 42, size: 7, dur: 18, delay: -9 },
+  { left: 38, top: 72, size: 12, dur: 16, delay: -5 },
+  { left: 54, top: 56, size: 8, dur: 20, delay: -12 },
+  { left: 68, top: 36, size: 6, dur: 17, delay: -3 },
+  { left: 82, top: 68, size: 11, dur: 15, delay: -10 },
+  { left: 91, top: 48, size: 7, dur: 19, delay: -6 },
+]
 
 function DetailPanel({
   project,
@@ -170,7 +96,7 @@ function DetailPanel({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="absolute inset-0 bg-sage-950/70 backdrop-blur-sm"
+          className="absolute inset-0 bg-sage-950/75 backdrop-blur-sm"
           onClick={onClose}
           aria-hidden
         />
@@ -191,9 +117,9 @@ function DetailPanel({
               <span className="text-xs font-mono uppercase tracking-widest text-sage-500">
                 {project.category}
               </span>
-              <h2 className="text-xl font-bold text-sage leading-tight">
+              <h3 className="text-xl font-bold text-sage leading-tight">
                 {project.title}
-              </h2>
+              </h3>
             </div>
             <button
               ref={closeRef}
@@ -237,14 +163,14 @@ function DetailPanel({
 
             <div>
               <span className="text-xs font-mono uppercase tracking-wider text-sage-500 block mb-1">
-                Role & Scope
+                Role &amp; Scope
               </span>
               <p className="text-sm text-sage-800 font-medium">{project.role}</p>
             </div>
 
             <div>
               <span className="text-xs font-mono uppercase tracking-wider text-sage-500 block mb-2">
-                Tech & Design Stack
+                Tech &amp; Design Stack
               </span>
               <div className="flex flex-wrap gap-1.5">
                 {project.stack.map((s) => (
@@ -291,88 +217,444 @@ function DetailPanel({
 
 export function ProjectsReel() {
   const [active, setActive] = useState<Project | null>(null)
-  const [paused, setPaused] = useState(false)
   const [filter, setFilter] = useState<Category>('All')
+  const [hoveredSlot, setHoveredSlot] = useState<number | null>(null)
+  const [cardTilt, setCardTilt] = useState<{ rx: number; ry: number }>({ rx: 0, ry: 0 })
+  const [isDragging, setIsDragging] = useState(false)
+  const [ringScale, setRingScale] = useState(1)
+  const shouldReduceMotion = useReducedMotion()
 
-  const filtered =
-    filter === 'All'
-      ? projects
-      : projects.filter((p) => p.category.toLowerCase().includes(filter.toLowerCase()))
+  const stageRef = useRef<HTMLDivElement>(null)
+  const cardRefs = useRef<(HTMLButtonElement | null)[]>([])
+  const targetRotRef = useRef(0)
+  const currentRotRef = useRef(0)
+  const dragStartXRef = useRef(0)
+  const dragStartRotRef = useRef(0)
+  const draggedMovedRef = useRef(false)
+  const hoveredRef = useRef<number | null>(null)
+  const isDraggingRef = useRef(false)
 
-  const reel = [...filtered, ...filtered]
+  hoveredRef.current = hoveredSlot
+  isDraggingRef.current = isDragging
 
-  const handleKeyFocus = useCallback(() => setPaused(true), [])
-  const handleBlur = useCallback(() => setPaused(false), [])
+  // Responsive ring scale (matches prompt: 1.0 desktop, 0.82 tablet, 0.65 mobile)
+  useEffect(() => {
+    const updateScale = () => {
+      const w = window.innerWidth
+      if (w < 640) setRingScale(0.62)
+      else if (w < 1024) setRingScale(0.82)
+      else setRingScale(1.0)
+    }
+    updateScale()
+    window.addEventListener('resize', updateScale)
+    return () => window.removeEventListener('resize', updateScale)
+  }, [])
+
+  // 3D Cylindrical Ring animation loop (spring-eased rotation + auto-spin)
+  useEffect(() => {
+    let rafId: number
+    let lastTime = performance.now()
+    const RADIUS = 760
+    const PERSPECTIVE = 780
+
+    const tick = (now: number) => {
+      const dt = Math.min((now - lastTime) / 16.67, 3)
+      lastTime = now
+
+      if (!shouldReduceMotion && !isDraggingRef.current && !active) {
+        const speedFactor = hoveredRef.current !== null ? 0.18 : 1
+        targetRotRef.current += 0.18 * speedFactor * dt
+      }
+
+      if (shouldReduceMotion) {
+        currentRotRef.current = targetRotRef.current
+      } else {
+        // Spring-like smooth approach
+        currentRotRef.current += (targetRotRef.current - currentRotRef.current) * Math.min(1, 0.12 * dt)
+      }
+
+      const rot = currentRotRef.current
+
+      for (let i = 0; i < SLOTS; i++) {
+        const el = cardRefs.current[i]
+        if (!el) continue
+
+        // Angle wrapped to [-180, 180]
+        const raw = (360 * i) / SLOTS + rot + 180
+        const angle = ((((raw % 360) + 360) % 360) - 180)
+        const rad = (angle * Math.PI) / 180
+
+        const x = -Math.sin(rad) * RADIUS
+        const z = -Math.cos(rad) * RADIUS
+
+        // Hide cards behind camera or outside ±98° arc
+        if (z >= PERSPECTIVE - 100 || Math.abs(angle) > 98) {
+          el.style.opacity = '0'
+          el.style.pointerEvents = 'none'
+          continue
+        }
+
+        el.style.opacity = '1'
+        el.style.pointerEvents = 'auto'
+        el.style.transform = `translate3d(${x.toFixed(1)}px, 0px, ${z.toFixed(1)}px) rotateY(${angle.toFixed(2)}deg)`
+      }
+
+      rafId = requestAnimationFrame(tick)
+    }
+
+    rafId = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(rafId)
+  }, [shouldReduceMotion, active])
+
+  // Pointer drag handlers
+  const handlePointerDown = (e: React.PointerEvent) => {
+    if (e.button !== 0) return
+    setIsDragging(true)
+    dragStartXRef.current = e.clientX
+    dragStartRotRef.current = targetRotRef.current
+    draggedMovedRef.current = false
+  }
+
+  const handlePointerMove = (e: React.PointerEvent) => {
+    if (!isDraggingRef.current) return
+    const dx = e.clientX - dragStartXRef.current
+    if (Math.abs(dx) > 5) draggedMovedRef.current = true
+    targetRotRef.current = dragStartRotRef.current - dx * 0.22
+  }
+
+  const handlePointerUp = () => {
+    setIsDragging(false)
+    setTimeout(() => {
+      draggedMovedRef.current = false
+    }, 60)
+  }
+
+  // Horizontal trackpad / Shift+Wheel spin (leaves vertical page scroll intact)
+  const handleWheel = useCallback((e: React.WheelEvent) => {
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.shiftKey) {
+      const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY
+      targetRotRef.current += Math.max(-180, Math.min(180, delta)) * 0.16
+    }
+  }, [])
+
+  const spinBy = (deg: number) => {
+    targetRotRef.current += deg
+  }
 
   return (
     <section
       id="reel"
-      className="relative overflow-hidden bg-sage pt-10"
-      aria-label="Projects film reel"
+      ref={stageRef}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUp}
+      onPointerLeave={handlePointerUp}
+      onWheel={handleWheel}
+      className={`relative w-full min-h-screen snap-start flex flex-col justify-between overflow-hidden select-none pt-24 pb-10 ${
+        isDragging ? 'cursor-grabbing' : 'cursor-grab'
+      }`}
+      style={{
+        background:
+          'radial-gradient(ellipse 90% 80% at 50% 40%, #4B5A50 0%, #323C36 55%, #1B201D 100%)',
+        touchAction: 'pan-y',
+      }}
+      aria-label="3D Projects Ring"
     >
-      {/* Header + category filters */}
-      <div className="max-w-6xl mx-auto px-6 md:px-10 mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      {/* Top Row: Heading + Filter Pills + Spin Controls */}
+      <div className="relative z-[5] w-full max-w-7xl mx-auto px-6 md:px-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div>
-          <span className="text-xs font-mono uppercase tracking-widest text-ivory/60 block mb-1">
-            Selected work
+          <span className="text-xs font-mono uppercase tracking-widest text-vermilion font-semibold block mb-1.5">
+            Selected work • Drag or spin
           </span>
-          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-ivory">
-            Projects Reel
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-ivory">
+            Projects Ring
           </h2>
         </div>
 
-        <div className="flex flex-wrap gap-1.5 p-1 rounded-full bg-sage-800 border border-ivory/10" role="group" aria-label="Filter projects by role">
-          {CATEGORIES.map((cat) => (
+        <div className="flex flex-wrap items-center gap-3">
+          {/* Role/World Filter Pills */}
+          <div
+            className="flex flex-wrap gap-1 p-1 rounded-full bg-sage-950/50 backdrop-blur-sm border border-ivory/15"
+            role="group"
+            aria-label="Filter projects by category"
+          >
+            {CATEGORIES.map((cat) => (
+              <button
+                key={cat}
+                onClick={() => setFilter(cat)}
+                className={`px-3.5 py-1.5 text-xs font-mono rounded-full transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion ${
+                  filter === cat
+                    ? 'bg-ivory text-sage font-bold shadow-sm'
+                    : 'text-ivory/75 hover:text-ivory'
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+
+          {/* Manual Spin Arrows */}
+          <div className="flex items-center gap-1.5">
             <button
-              key={cat}
-              onClick={() => setFilter(cat)}
-              className={`px-3.5 py-1.5 text-xs font-mono rounded-full transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion ${
-                filter === cat
-                  ? 'bg-ivory text-sage font-bold'
-                  : 'text-ivory/70 hover:text-ivory'
-              }`}
+              type="button"
+              onClick={() => spinBy(-22.5)}
+              className="p-2 rounded-full border border-ivory/25 text-ivory hover:border-vermilion hover:text-vermilion transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion"
+              aria-label="Spin ring left"
             >
-              {cat}
+              <ChevronLeft className="w-4 h-4" />
             </button>
-          ))}
+            <button
+              type="button"
+              onClick={() => spinBy(22.5)}
+              className="p-2 rounded-full border border-ivory/25 text-ivory hover:border-vermilion hover:text-vermilion transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion"
+              aria-label="Spin ring right"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* Sprocket holes — top */}
-      <div className="sprocket-holes-top" role="presentation" />
-
-      {/* Reel track */}
-      <div
-        className="film-marquee-container py-4"
-        onMouseEnter={() => setPaused(true)}
-        onMouseLeave={() => setPaused(false)}
-        onFocus={handleKeyFocus}
-        onBlur={handleBlur}
-      >
-        <div
-          className="film-marquee-track flex gap-6 w-max"
-          style={{
-            animationPlayState: paused ? 'paused' : 'running',
-          }}
-        >
-          {reel.map((project, idx) => (
-            <ProjectCard
-              key={`${project.slug}-${idx}`}
-              project={project}
-              index={idx}
-              total={reel.length}
-              onClick={() => setActive(project)}
+      {/* Ambient Light Motes & Petals */}
+      {!shouldReduceMotion && (
+        <div className="absolute inset-0 pointer-events-none overflow-hidden z-[1]">
+          {MOTES.map((m, idx) => (
+            <span
+              key={idx}
+              className="absolute rounded-full"
+              style={{
+                left: `${m.left}%`,
+                top: `${m.top}%`,
+                width: m.size,
+                height: m.size,
+                background:
+                  'radial-gradient(circle, rgba(241,238,227,0.85) 0%, rgba(241,238,227,0.2) 50%, transparent 75%)',
+                animation: `ring-mote-float ${m.dur}s ease-in-out ${m.delay}s infinite`,
+              }}
+            />
+          ))}
+          {PETALS.map((p, idx) => (
+            <span
+              key={idx}
+              className="absolute"
+              style={{
+                left: `${p.left}%`,
+                top: `${p.top}%`,
+                width: p.w,
+                height: p.w * 0.62,
+                borderRadius: '80% 0',
+                backgroundColor: idx % 2 === 0 ? 'rgba(241,238,227,0.65)' : 'rgba(242,11,11,0.35)',
+                animation: `ring-petal-drift ${p.dur}s linear ${p.delay}s infinite`,
+              }}
             />
           ))}
         </div>
+      )}
+
+      {/* Soft Ivory Mist along bottom horizon */}
+      <div
+        className="absolute -left-[6%] -right-[6%] -bottom-[4%] h-[38%] pointer-events-none z-[3]"
+        style={{
+          background:
+            'radial-gradient(60% 70% at 20% 100%, rgba(241,238,227,0.22), transparent 70%), radial-gradient(55% 60% at 80% 100%, rgba(241,238,227,0.18), transparent 72%), linear-gradient(to top, rgba(241,238,227,0.14), transparent 75%)',
+        }}
+      />
+
+      {/* Full-Screen 3D Cylindrical Ring Perspective Lens */}
+      <div
+        className="relative flex-1 w-full z-[2] flex items-center justify-center min-h-[380px]"
+        style={{
+          perspective: `${780 * ringScale}px`,
+          perspectiveOrigin: '50% 48%',
+        }}
+      >
+        <div
+          className="relative w-0 h-0"
+          style={{
+            transformStyle: 'preserve-3d',
+            transform: `scale(${ringScale})`,
+          }}
+        >
+          {ringProjects.map((project, slotIdx) => {
+            const isHovered = hoveredSlot === slotIdx
+            const matchesFilter =
+              filter === 'All' ||
+              project.category.toLowerCase().includes(filter.toLowerCase())
+            const isDimmed = filter !== 'All' && !matchesFilter
+            const isDesign =
+              project.category.toLowerCase().includes('ui/ux') ||
+              project.category.toLowerCase().includes('design')
+            const numLabel = `No. ${String((slotIdx % baseProjects.length) + 1).padStart(2, '0')}`
+
+            return (
+              <button
+                key={`${project.slug}-${slotIdx}`}
+                ref={(el) => {
+                  cardRefs.current[slotIdx] = el
+                }}
+                type="button"
+                onClick={() => {
+                  if (!draggedMovedRef.current) setActive(project)
+                }}
+                onMouseEnter={() => setHoveredSlot(slotIdx)}
+                onMouseLeave={() => {
+                  setHoveredSlot(null)
+                  setCardTilt({ rx: 0, ry: 0 })
+                }}
+                onMouseMove={(e) => {
+                  if (shouldReduceMotion) return
+                  const rect = e.currentTarget.getBoundingClientRect()
+                  const nx = (e.clientX - rect.left) / rect.width - 0.5
+                  const ny = (e.clientY - rect.top) / rect.height - 0.5
+                  setCardTilt({ rx: -14 * ny, ry: 18 * nx })
+                }}
+                aria-label={`Open project: ${project.title}`}
+                className="group absolute -top-[90px] -left-[160px] w-[320px] h-[180px] text-left focus-visible:outline-none"
+                style={{
+                  transformStyle: 'preserve-3d',
+                  backfaceVisibility: 'hidden',
+                }}
+              >
+                {/* 3D Hover Tilt Wrapper */}
+                <div
+                  className="relative w-full h-full transition-transform duration-300 ease-out"
+                  style={{
+                    transformStyle: 'preserve-3d',
+                    transform:
+                      isHovered && !shouldReduceMotion
+                        ? `rotateX(${cardTilt.rx}deg) rotateY(${cardTilt.ry}deg) translateZ(42px)`
+                        : 'rotateX(0deg) rotateY(0deg) translateZ(0px)',
+                  }}
+                >
+                  {/* Animated Vermilion Frame Border */}
+                  <div
+                    className="absolute -inset-[8px] rounded-[22px] border-[3px] border-vermilion pointer-events-none transition-[clip-path] duration-500 ease-out"
+                    style={{
+                      clipPath: isHovered
+                        ? 'inset(0 0% 0 0 round 22px)'
+                        : 'inset(0 100% 0 0 round 22px)',
+                      boxShadow: isHovered
+                        ? '0 30px 60px -20px rgba(242, 11, 11, 0.45)'
+                        : 'none',
+                    }}
+                  />
+
+                  {/* Card Face with Reflection */}
+                  <div
+                    className="relative w-full h-full rounded-2xl overflow-hidden bg-sage-900 border border-ivory/15 shadow-film"
+                    style={{
+                      WebkitBoxReflect:
+                        'below 10px linear-gradient(transparent 55%, rgba(241, 238, 227, 0.22))',
+                    }}
+                  >
+                    {project.images.length > 0 ? (
+                      <Image
+                        src={project.images[0]}
+                        alt={project.title}
+                        fill
+                        className="object-cover"
+                        sizes="320px"
+                      />
+                    ) : (
+                      <div className="absolute inset-0 flex flex-col justify-between p-4 bg-gradient-to-br from-sage-800 via-sage-900 to-sage-950">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-1.5">
+                            <span className="w-2 h-2 rounded-full bg-vermilion" />
+                            <span className="w-2 h-2 rounded-full bg-ivory/25" />
+                            <span className="w-2 h-2 rounded-full bg-ivory/25" />
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            {project.liveUrl && (
+                              <span className="px-2 py-0.5 text-[9px] font-mono uppercase tracking-wider rounded-full bg-vermilion text-ivory font-bold">
+                                Live
+                              </span>
+                            )}
+                            <span className="px-2 py-0.5 text-[9px] font-mono rounded bg-sage-700/80 text-ivory/80 flex items-center gap-1">
+                              {isDesign ? (
+                                <Layout className="w-2.5 h-2.5" />
+                              ) : (
+                                <Code2 className="w-2.5 h-2.5" />
+                              )}
+                              {project.category}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="my-auto">
+                          <h3 className="text-lg font-bold text-ivory leading-tight mb-1">
+                            {project.title}
+                          </h3>
+                          <p className="text-[11px] text-ivory/65 line-clamp-2 leading-snug">
+                            {project.description}
+                          </p>
+                        </div>
+
+                        <div className="flex items-center gap-1 pt-2 border-t border-ivory/10">
+                          {project.stack.slice(0, 3).map((s) => (
+                            <span
+                              key={s}
+                              className="px-1.5 py-0.5 text-[9px] font-mono rounded bg-sage-800 text-ivory/80 border border-ivory/10"
+                            >
+                              {s}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Category-Filter Dimming Overlay */}
+                    <div
+                      className="absolute inset-0 bg-sage-950 transition-opacity duration-300 pointer-events-none"
+                      style={{ opacity: isDimmed ? 0.65 : 0 }}
+                    />
+
+                    {/* Chip: No. 01 … */}
+                    <div
+                      className={`absolute bottom-3 left-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sage-950/70 backdrop-blur-sm text-ivory font-mono text-[11px] transition-opacity duration-200 ${
+                        isHovered ? 'opacity-0' : 'opacity-100'
+                      }`}
+                    >
+                      <span className="w-1.5 h-1.5 rounded-full bg-vermilion" />
+                      <span>{numLabel}</span>
+                    </div>
+
+                    {/* Hover Label Bar */}
+                    <div
+                      className="absolute left-3 right-3 bottom-3 px-3.5 py-2.5 rounded-xl bg-ivory text-sage flex items-center justify-between gap-2 transition-[clip-path] duration-500 ease-out"
+                      style={{
+                        clipPath: isHovered
+                          ? 'inset(0 0% 0 0 round 12px)'
+                          : 'inset(0 100% 0 0 round 12px)',
+                      }}
+                    >
+                      <div className="min-w-0">
+                        <span className="block text-[10px] font-mono uppercase tracking-widest text-sage-600 truncate">
+                          {project.category}
+                        </span>
+                        <span className="block text-sm font-bold text-sage truncate">
+                          {project.title}
+                        </span>
+                      </div>
+                      <span className="text-base font-bold text-vermilion shrink-0">
+                        ↗
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </button>
+            )
+          })}
+        </div>
       </div>
 
-      {/* Sprocket holes — bottom */}
-      <div className="sprocket-holes-bottom" role="presentation" />
+      {/* Bottom hint bar */}
+      <div className="relative z-[5] w-full max-w-7xl mx-auto px-6 md:px-10 flex justify-end pointer-events-none">
+        <span className="hidden sm:inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sage-950/60 backdrop-blur-sm border border-ivory/15 text-[11px] font-mono text-ivory/75">
+          Drag, Shift+Scroll, or click any frame
+        </span>
+      </div>
 
-      {active && (
-        <DetailPanel project={active} onClose={() => setActive(null)} />
-      )}
+      {active && <DetailPanel project={active} onClose={() => setActive(null)} />}
     </section>
   )
 }

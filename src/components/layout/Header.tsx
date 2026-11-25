@@ -52,7 +52,7 @@ export function Header() {
           aria-label="RAYA — go to homepage"
         >
           <Image
-            src="/assets/logo.png"
+            src="/assets/logo.webp"
             alt="RAYA studio logo"
             width={36}
             height={36}

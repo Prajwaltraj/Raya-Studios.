@@ -27,7 +27,7 @@ npm run dev
 
 The site is now live at **http://localhost:3000**.
 
-> The video intro (`/assets/intro.mp4`), logo (`/assets/logo.png`), and founder photos (`/assets/yashaswi.jpg`, `/assets/prajwal.jpg`) must be in `public/assets/`. They are already in place.
+> The video intro (`/assets/intro.mp4`), logo (`/assets/logo.webp`), and founder photos (`/assets/yashaswi.jpg`, `/assets/prajwal.jpg`) must be in `public/assets/`. They are already in place.
 
 ---
 
@@ -133,7 +133,7 @@ src/
 public/
   assets/
     intro.mp4               ← 8-second intro video
-    logo.png                ← RAYA logo
+    logo.webp                ← RAYA logo
     yashaswi.jpg            ← Yashaswi's photo
     prajwal.jpg             ← Prajwal's photo
   projects/<slug>/          ← Project screenshots (1.jpg, 2.jpg, …)

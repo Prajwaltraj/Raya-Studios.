@@ -36,7 +36,7 @@ export function ProcessSection() {
   const inView = useInView(lineRef, { once: true, margin: '-80px' })
 
   return (
-    <section id="process" className="py-28 bg-ivory text-sage">
+    <section id="process" className="min-h-screen flex flex-col justify-center snap-start py-24 bg-ivory text-sage">
       <div className="max-w-6xl mx-auto px-6 md:px-10">
         {/* Header */}
         <motion.div

@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react'
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 
 type Phase = 'video' | 'logo' | 'done'
 
@@ -10,8 +10,8 @@ interface IntroSequenceProps {
   onComplete: () => void
 }
 
-const COLS = 6
-const ROWS = 5
+const COLS = 5
+const ROWS = 4
 
 export function IntroSequence({ onBreakStart, onComplete }: IntroSequenceProps) {
   const videoRef = useRef<HTMLVideoElement>(null)
@@ -26,13 +26,21 @@ export function IntroSequence({ onBreakStart, onComplete }: IntroSequenceProps) 
   }, [onComplete])
 
   const goToLogo = useCallback(() => {
+    if (videoZooming || phase !== 'video') return
     if (shouldReduceMotion) {
       finishIntro()
       return
     }
     setVideoZooming(true)
-    setTimeout(() => setPhase('logo'), 1100)
-  }, [shouldReduceMotion, finishIntro])
+    // Smooth overlap as the video zoom-out finishes
+    setTimeout(() => setPhase('logo'), 850)
+  }, [videoZooming, phase, shouldReduceMotion, finishIntro])
+
+  // Preload logo.webp immediately so it is decoded before the transition
+  useEffect(() => {
+    const img = new window.Image()
+    img.src = '/assets/logo.webp'
+  }, [])
 
   useEffect(() => {
     if (shouldReduceMotion) {
@@ -59,49 +67,60 @@ export function IntroSequence({ onBreakStart, onComplete }: IntroSequenceProps) 
   return (
     <div
       className={`fixed inset-0 z-[100] overflow-hidden ${
-        phase === 'logo' ? 'bg-transparent pointer-events-none' : 'bg-sage-900'
+        phase === 'logo' ? 'bg-transparent pointer-events-none' : 'bg-sage'
       }`}
     >
       {/* PAGE 1: INTRO VIDEO */}
-      <AnimatePresence>
-        {phase === 'video' && (
-          <motion.div
-            key="intro-video"
-            className="absolute inset-0 flex items-center justify-center bg-black"
-            animate={
-              videoZooming && !shouldReduceMotion
-                ? { scale: 7, opacity: 0 }
-                : { scale: 1, opacity: 1 }
-            }
-            transition={videoZooming ? { duration: 1.1, ease: [0.4, 0, 0.2, 1] } : {}}
+      {phase === 'video' && (
+        <motion.div
+          className="absolute inset-0 flex items-center justify-center bg-black will-change-transform"
+          animate={
+            videoZooming && !shouldReduceMotion
+              ? { scale: 2.2, opacity: 0 }
+              : { scale: 1, opacity: 1 }
+          }
+          transition={videoZooming ? { duration: 0.95, ease: [0.22, 1, 0.36, 1] } : {}}
+        >
+          <video
+            ref={videoRef}
+            autoPlay
+            muted
+            playsInline
+            preload="auto"
+            poster="/assets/logo.webp"
+            className="w-full h-full object-cover"
           >
-            <video
-              ref={videoRef}
-              autoPlay
-              muted
-              playsInline
-              poster="/assets/logo.png"
-              className="w-full h-full object-cover"
-            >
-              <source src="/assets/intro.mp4" type="video/mp4" />
-            </video>
-            {/* Soft sage overlay */}
-            <div className="absolute inset-0 bg-sage-900/30 pointer-events-none" />
+            <source src="/assets/intro.mp4" type="video/mp4" />
+          </video>
 
-            {/* Skip / autoplay-blocked button */}
-            <motion.button
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: autoplayBlocked ? 0 : 1.0 }}
-              onClick={goToLogo}
-              className="absolute bottom-10 right-10 px-5 py-2.5 text-sm font-mono uppercase tracking-widest text-ivory border border-ivory/40 rounded-full hover:border-ivory transition-colors backdrop-blur-sm bg-black/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion pointer-events-auto"
-              aria-label="Skip intro"
-            >
-              {autoplayBlocked ? 'Enter →' : 'Skip intro'}
-            </motion.button>
+          {/* Soft sage overlay */}
+          <div className="absolute inset-0 bg-sage-900/35 pointer-events-none" />
+
+          {/* Centered Hero Title */}
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.2, ease: 'easeOut' }}
+            className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center pointer-events-none"
+          >
+            <p className="text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight text-ivory drop-shadow-[0_4px_24px_rgba(0,0,0,0.45)] max-w-4xl leading-tight">
+              Where Vision Meets Collaboration
+            </p>
           </motion.div>
-        )}
-      </AnimatePresence>
+
+          {/* Skip / autoplay-blocked button */}
+          <motion.button
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: autoplayBlocked ? 0 : 0.6 }}
+            onClick={goToLogo}
+            className="absolute bottom-10 right-10 px-5 py-2.5 text-sm font-mono uppercase tracking-widest text-ivory border border-ivory/40 rounded-full hover:border-ivory transition-colors backdrop-blur-sm bg-black/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion pointer-events-auto"
+            aria-label="Skip intro"
+          >
+            {autoplayBlocked ? 'Enter →' : 'Skip intro'}
+          </motion.button>
+        </motion.div>
+      )}
 
       {/* PAGE 2: FULL-SCREEN LOGO & CUBE-SHATTER TRANSITION */}
       {phase === 'logo' && (
@@ -130,7 +149,6 @@ function LogoCubeBreak({
 }) {
   const [breaking, setBreaking] = useState(false)
 
-  // Deterministic outward explosion vectors for each cube in the 6x5 grid
   const cubes = useMemo<CubeSpec[]>(() => {
     const list: CubeSpec[] = []
     const centerCol = (COLS - 1) / 2
@@ -141,16 +159,15 @@ function LogoCubeBreak({
         const dx = col - centerCol
         const dy = row - centerRow
         const dist = Math.hypot(dx, dy)
-        // Deterministic pseudo-random jitter based on coordinates
         const seed = ((row * 7 + col * 13) % 11) - 5
         list.push({
           id: `${row}-${col}`,
           row,
           col,
-          tx: dx * 95 + seed * 16,
-          ty: dy * 95 - 40 + seed * 14,
-          rotate: (dx * 12 + seed * 5),
-          delay: dist * 0.06,
+          tx: dx * 110 + seed * 14,
+          ty: dy * 110 - 30 + seed * 12,
+          rotate: dx * 14 + seed * 5,
+          delay: dist * 0.04,
         })
       }
     }
@@ -158,82 +175,112 @@ function LogoCubeBreak({
   }, [])
 
   useEffect(() => {
-    // Hold full-screen logo for 2.5s, then shatter into cubes
+    // Hold full-screen logo for 2.3s, then shatter into cubes
     const holdTimer = setTimeout(() => {
       setBreaking(true)
       onBreakStart?.()
-    }, 2500)
+    }, 2300)
     return () => clearTimeout(holdTimer)
   }, [onBreakStart])
 
   useEffect(() => {
     if (!breaking) return
-    // Max delay (~0.25s) + 1.2s animation
-    const doneTimer = setTimeout(onBreakDone, 1500)
+    const doneTimer = setTimeout(onBreakDone, 1350)
     return () => clearTimeout(doneTimer)
   }, [breaking, onBreakDone])
 
+  // Render a single crisp full-screen logo while holding, then swap to 20 GPU-accelerated cubes only when breaking
+  if (!breaking) {
+    return (
+      <motion.div
+        className="fixed inset-0 w-screen h-screen bg-sage overflow-hidden will-change-transform"
+        initial={{ opacity: 0, scale: 1.06 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+      >
+        {/* Full-screen edge-to-edge logo */}
+        <img
+          src="/assets/logo.webp"
+          alt="RAYA studio logo"
+          className="w-full h-full object-cover object-center"
+        />
+
+        {/* Soft edge blend + subtle vermilion ambient aura */}
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              'radial-gradient(circle at 50% 50%, transparent 45%, rgba(75, 90, 80, 0.45) 100%)',
+          }}
+        />
+        <motion.div
+          className="absolute inset-0 m-auto w-[420px] h-[420px] sm:w-[560px] sm:h-[560px] rounded-full bg-vermilion/10 blur-3xl pointer-events-none"
+          initial={{ scale: 0.85, opacity: 0 }}
+          animate={{ scale: [0.95, 1.08, 1], opacity: [0, 0.8, 0.6] }}
+          transition={{ duration: 2.0, ease: 'easeInOut' }}
+        />
+
+        {/* Diagonal light-sweep sheen */}
+        <motion.div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              'linear-gradient(115deg, transparent 35%, rgba(241, 238, 227, 0.14) 50%, transparent 65%)',
+          }}
+          initial={{ x: '-100%' }}
+          animate={{ x: '100%' }}
+          transition={{ duration: 1.4, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
+        />
+      </motion.div>
+    )
+  }
+
+  const cellW = 100 / COLS
+  const cellH = 100 / ROWS
+
   return (
-    <motion.div
-      className="fixed inset-0 w-screen h-screen overflow-hidden"
-      initial={{ opacity: 0, scale: 1.08 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.75, ease: 'easeOut' }}
-    >
-      {cubes.map((cube) => {
-        const cellW = 100 / COLS
-        const cellH = 100 / ROWS
-        return (
-          <motion.div
-            key={cube.id}
-            className="absolute overflow-hidden bg-sage"
+    <div className="fixed inset-0 w-screen h-screen overflow-hidden">
+      {cubes.map((cube) => (
+        <motion.div
+          key={cube.id}
+          className="absolute overflow-hidden bg-sage will-change-transform"
+          style={{
+            left: `${cube.col * cellW}vw`,
+            top: `${cube.row * cellH}vh`,
+            width: `${cellW + 0.1}vw`,
+            height: `${cellH + 0.1}vh`,
+          }}
+          initial={{ x: 0, y: 0, scale: 1, rotate: 0, opacity: 1 }}
+          animate={{
+            x: cube.tx,
+            y: cube.ty,
+            scale: 0.35,
+            rotate: cube.rotate,
+            opacity: 0,
+          }}
+          transition={{
+            duration: 1.15,
+            delay: cube.delay,
+            ease: [0.22, 1, 0.36, 1],
+          }}
+        >
+          <div
+            className="absolute bg-sage"
             style={{
-              left: `${cube.col * cellW}vw`,
-              top: `${cube.row * cellH}vh`,
-              width: `${cellW + 0.1}vw`,
-              height: `${cellH + 0.1}vh`,
+              width: '100vw',
+              height: '100vh',
+              left: `-${cube.col * cellW}vw`,
+              top: `-${cube.row * cellH}vh`,
             }}
-            initial={{ x: 0, y: 0, scale: 1, rotate: 0, opacity: 1 }}
-            animate={
-              breaking
-                ? {
-                    x: cube.tx,
-                    y: cube.ty,
-                    scale: 0.35,
-                    rotate: cube.rotate,
-                    opacity: 0,
-                  }
-                : { x: 0, y: 0, scale: 1, rotate: 0, opacity: 1 }
-            }
-            transition={
-              breaking
-                ? {
-                    duration: 1.15,
-                    delay: cube.delay,
-                    ease: [0.4, 0, 0.2, 1],
-                  }
-                : {}
-            }
           >
-            {/* Full-viewport logo layer offset to align seamlessly across all cubes */}
-            <div
-              className="absolute bg-sage flex items-center justify-center"
-              style={{
-                width: '100vw',
-                height: '100vh',
-                left: `-${cube.col * cellW}vw`,
-                top: `-${cube.row * cellH}vh`,
-              }}
-            >
-              <img
-                src="/assets/logo.png"
-                alt="RAYA studio logo"
-                className="w-full h-full object-contain"
-              />
-            </div>
-          </motion.div>
-        )
-      })}
-    </motion.div>
+            <img
+              src="/assets/logo.webp"
+              alt="RAYA studio logo"
+              className="w-full h-full object-cover object-center"
+            />
+          </div>
+        </motion.div>
+      ))}
+    </div>
   )
 }

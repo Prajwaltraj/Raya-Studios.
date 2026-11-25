@@ -21,8 +21,8 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: 'Yashaswi PM' }, { name: 'Prajwal T Raj' }],
   icons: {
-    icon: '/assets/logo.png',
-    apple: '/assets/logo.png',
+    icon: '/assets/logo.webp',
+    apple: '/assets/logo.webp',
   },
   openGraph: {
     title: 'RAYA — Full-Stack & UI/UX Studio',
@@ -33,7 +33,7 @@ export const metadata: Metadata = {
     siteName: 'RAYA Studio',
     images: [
       {
-        url: '/assets/logo.png',
+        url: '/assets/logo.webp',
         width: 1200,
         height: 630,
         alt: 'RAYA Studio',
@@ -44,7 +44,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'RAYA — Full-Stack & UI/UX Studio',
     description: 'Full-stack engineering and thoughtful UI/UX design.',
-    images: ['/assets/logo.png'],
+    images: ['/assets/logo.webp'],
   },
 }
 
