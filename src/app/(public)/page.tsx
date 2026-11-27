@@ -1,11 +1,11 @@
 'use client'
 
 import React, { useState } from 'react'
-import { motion } from 'framer-motion'
+import { motion, useScroll, useSpring, useReducedMotion } from 'framer-motion'
 import { IntroSequence } from '@/components/home/IntroSequence'
 import { AboutFounders } from '@/components/home/AboutFounders'
 import { ProjectsReel } from '@/components/home/ProjectsReel'
-import { ServicesMatrix } from '@/components/home/ServicesMatrix'
+import { ServicesStack } from '@/components/sections/ServicesStack'
 import { ProcessSection } from '@/components/home/ProcessSection'
 import { ContactSection } from '@/components/home/ContactSection'
 
@@ -13,6 +13,14 @@ export default function HomePage() {
   const [introComplete, setIntroComplete] = useState(false)
   const [siteVisible, setSiteVisible] = useState(false)
   const [preselectedService, setPreselectedService] = useState<string | null>(null)
+  const shouldReduceMotion = useReducedMotion()
+
+  const { scrollYProgress } = useScroll()
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 140,
+    damping: 30,
+    restDelta: 0.001,
+  })
 
   return (
     <>
@@ -25,25 +33,39 @@ export default function HomePage() {
           }}
         />
       )}
+
+      {/* Subtle continuous 2px vermilion scroll-progress hairline tying all sections together */}
+      {introComplete && !shouldReduceMotion && (
+        <motion.div
+          aria-hidden="true"
+          className="fixed top-0 left-0 right-0 h-[2px] bg-vermilion origin-left z-50 pointer-events-none"
+          style={{ scaleX }}
+        />
+      )}
+
       <motion.div
         className="w-full"
-        initial={{ opacity: 0 }}
-        animate={siteVisible ? { opacity: 1 } : { opacity: 0 }}
-        transition={{ duration: 0.4, ease: 'easeOut' }}
+        initial={{ opacity: 0, scale: 1.015 }}
+        animate={
+          siteVisible
+            ? { opacity: 1, scale: 1 }
+            : { opacity: 0, scale: 1.015 }
+        }
+        transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
       >
-        {/* Page 3: About — blended founders photo + bios */}
+        {/* About Founders (Dark Sage Portrait Stage) */}
         <AboutFounders />
 
-        {/* Page 4: 35mm Film-Strip Projects Reel */}
+        {/* 3D Projects Ring (Deep Sage Stage blending seamlessly from About -> Ivory) */}
         <ProjectsReel />
 
-        {/* Page 5: Services Matrix */}
-        <ServicesMatrix onSelectService={(key) => setPreselectedService(key)} />
+        {/* Services & Stack (Warm Ivory with Sage/Vermilion Depth) */}
+        <ServicesStack />
 
-        {/* Page 6: Five-Step Process */}
+        {/* Five-Step Process (Continuous Warm Ivory) */}
         <ProcessSection />
 
-        {/* Page 7: Contact Form */}
+        {/* Contact Form (Warm Ivory dissolving into Deep Sage Footer) */}
         <ContactSection preselectedService={preselectedService} />
       </motion.div>
     </>

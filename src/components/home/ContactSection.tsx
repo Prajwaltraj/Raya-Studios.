@@ -4,12 +4,13 @@ import React, { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { Send, Check, AlertCircle, CheckCircle2, Mail } from 'lucide-react'
 import { GithubIcon, LinkedinIcon } from '@/components/icons/SocialIcons'
+import { TextAnimate } from '@/components/ui/TextAnimate'
 
 interface ContactSectionProps {
   preselectedService?: string | null
 }
 
-const PROJECT_TYPES = ['Web app', 'UI/UX design', 'Full-stack', 'Other']
+const PROJECT_TYPES = ['Web app', 'UI/UX design', 'Full-stack', 'Automation Solutions', 'Other']
 const BUDGET_OPTIONS = ['< ₹25k / $1k', '₹25k–₹1L / $1k–$5k', '₹1L–₹5L / $5k–$20k', '₹5L+ / $20k+', 'Not sure yet']
 
 type FieldErrors = Partial<Record<'name' | 'email' | 'projectType' | 'message', string>>
@@ -90,8 +91,25 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
     }`
 
   return (
-    <section id="contact" className="min-h-screen flex flex-col justify-center snap-start py-24 bg-ivory text-sage">
-      <div className="max-w-6xl mx-auto px-6 md:px-10">
+    <section
+      id="contact"
+      className="relative min-h-screen flex flex-col justify-center pt-24 pb-36 text-sage overflow-hidden"
+      style={{
+        background:
+          'radial-gradient(ellipse 70% 45% at 25% 25%, rgba(242, 11, 11, 0.08) 0%, transparent 65%), radial-gradient(ellipse 75% 50% at 80% 55%, rgba(75, 90, 80, 0.18) 0%, transparent 68%), linear-gradient(to bottom, #E7E5D9 0%, #E2E2D6 72%, rgba(75, 90, 80, 0.55) 90%, #4B5A50 100%)',
+      }}
+    >
+      {/* Continuous architectural blueprint grid fading into the sage footer */}
+      <div
+        aria-hidden="true"
+        className="raya-studio-grid pointer-events-none absolute inset-0 opacity-80"
+        style={{
+          maskImage: 'linear-gradient(to bottom, black 0%, black 75%, transparent 96%)',
+          WebkitMaskImage: 'linear-gradient(to bottom, black 0%, black 75%, transparent 96%)',
+        }}
+      />
+
+      <div className="relative z-10 max-w-6xl mx-auto px-6 md:px-10 w-full">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -102,9 +120,13 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
           <span className="text-xs font-mono uppercase tracking-widest text-vermilion font-semibold block mb-2">
             Get in touch
           </span>
-          <h2 className="text-4xl sm:text-5xl font-bold tracking-tight text-sage">
+          <TextAnimate
+            as="h2"
+            staggerDelay={0.08}
+            className="text-4xl sm:text-5xl font-bold tracking-tight text-sage"
+          >
             Contact
-          </h2>
+          </TextAnimate>
         </motion.div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
@@ -272,12 +294,11 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
             <div className="p-6 rounded-2xl bg-ivory-100 border border-ivory-400">
               <span className="text-xs font-mono uppercase tracking-wider text-sage-500 block mb-3">Email us</span>
               <a
-                href="mailto:hello@raya.studio"
+                href="mailto:meet.raya26@gmail.com"
                 className="inline-flex items-center gap-2 text-sm font-mono text-sage hover:text-vermilion transition-colors"
               >
                 <Mail className="w-4 h-4 text-vermilion" />
-                {/* PLACEHOLDER: replace with real email */}
-                hello@raya.studio
+                meet.raya26@gmail.com
               </a>
             </div>
 
@@ -304,9 +325,18 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
               </a>
             </div>
 
-            {/* LinkedIn placeholder */}
-            <div className="p-6 rounded-2xl bg-ivory-100 border border-ivory-400">
-              <span className="text-xs font-mono uppercase tracking-wider text-sage-500 block mb-3">LinkedIn</span>
+            {/* LinkedIn */}
+            <div className="p-6 rounded-2xl bg-ivory-100 border border-ivory-400 space-y-4">
+              <span className="text-xs font-mono uppercase tracking-wider text-sage-500 block">LinkedIn</span>
+              <a
+                href="https://www.linkedin.com/in/yashaswi-pm"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-3 text-sm text-sage hover:text-vermilion transition-colors"
+              >
+                <LinkedinIcon className="w-4 h-4" />
+                <span>Yashaswi PM</span>
+              </a>
               <a
                 href="https://www.linkedin.com/in/prajwaltraj/"
                 target="_blank"
@@ -314,8 +344,7 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
                 className="flex items-center gap-3 text-sm text-sage hover:text-vermilion transition-colors"
               >
                 <LinkedinIcon className="w-4 h-4" />
-                {/* PLACEHOLDER: replace with Yashaswi's LinkedIn */}
-                <span>linkedin.com/in/prajwaltraj</span>
+                <span>Prajwal T Raj</span>
               </a>
             </div>
 

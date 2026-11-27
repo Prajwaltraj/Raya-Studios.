@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState } from 'react'
+import { TextAnimate } from '@/components/ui/TextAnimate'
 
 interface FounderSlide {
   name: string
@@ -57,13 +58,26 @@ export function AboutFounders() {
       {/* Soft sage gradient overlay so ivory text remains crisp */}
       <div className="absolute inset-0 bg-gradient-to-b from-sage-950/60 via-sage-900/20 to-sage-950/80 pointer-events-none" />
 
+      {/* Seamless bottom dissolve into ProjectsRing (#262E29) */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 bottom-0 h-36 pointer-events-none z-[5]"
+        style={{
+          background: 'linear-gradient(to bottom, transparent 0%, rgba(27, 32, 29, 0.65) 55%, #232B26 100%)',
+        }}
+      />
+
       {/* Content layer */}
       <div className="relative z-10 flex h-full flex-col justify-between px-6 pb-8 pt-24 sm:px-10 sm:pb-10 sm:pt-28 lg:px-16">
         {/* Top zone — static headline + active bio */}
         <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between md:gap-16">
-          <h1 className="max-w-md lg:max-w-lg text-3xl sm:text-5xl lg:text-6xl font-bold leading-[1.1] tracking-tight text-ivory">
-            RAYA is the studio you build with each&nbsp;day
-          </h1>
+          <TextAnimate
+            as="h1"
+            staggerDelay={0.03}
+            className="max-w-md lg:max-w-lg text-3xl sm:text-5xl lg:text-6xl font-bold leading-[1.1] tracking-tight text-ivory"
+          >
+            RAYA is the studio you build with each day
+          </TextAnimate>
 
           <p
             key={slide.name}

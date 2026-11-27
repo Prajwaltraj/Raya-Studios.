@@ -1,6 +1,7 @@
 'use client'
 
 import React from 'react'
+import Link from 'next/link'
 import Image from 'next/image'
 import { GithubIcon, LinkedinIcon } from '@/components/icons/SocialIcons'
 import { ArrowUp } from 'lucide-react'
@@ -55,6 +56,14 @@ export function Footer() {
                   </a>
                 </li>
               ))}
+              <li>
+                <Link
+                  href="/admin"
+                  className="text-xs font-mono text-ivory/50 hover:text-vermilion transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion rounded"
+                >
+                  Founder Inbox (/admin) →
+                </Link>
+              </li>
             </ul>
           </div>
 
@@ -76,9 +85,8 @@ export function Footer() {
                     <GithubIcon className="w-3.5 h-3.5" />
                     <span>GitHub</span>
                   </a>
-                  {/* PLACEHOLDER: replace with Yashaswi's real LinkedIn URL */}
                   <a
-                    href="https://linkedin.com/in/yashaswi-pm"
+                    href="https://www.linkedin.com/in/yashaswi-pm"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center gap-1.5 text-xs text-ivory/60 hover:text-ivory transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion rounded"

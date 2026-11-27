@@ -67,7 +67,7 @@ Search for the paragraph starting with `"I build full-stack"` (Yashaswi) or `"I 
 
 ## ✦ Changing the contact email
 
-The displayed contact email lives in **`src/components/home/ContactSection.tsx`** — search for `hello@raya.studio` and replace it.
+The displayed contact email lives in **`src/components/home/ContactSection.tsx`** (`meet.raya26@gmail.com`).
 
 For the email that actually *receives* form submissions, set `CONTACT_TO` in your `.env` file (and configure SMTP credentials).
 

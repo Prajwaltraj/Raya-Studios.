@@ -10,7 +10,9 @@ export interface AdminAuthResult {
 }
 
 export function getAdminEmails(): string[] {
-  const envEmails = process.env.ADMIN_EMAILS || 'prajwaltraj1ga23ai034@gmail.com,yashaswi@example.com'
+  const envEmails =
+    process.env.ADMIN_EMAILS ||
+    'meet.raya26@gmail.com,pmyashaswi@gmail.com,prajwaltraj1ga23ai034@gmail.com'
   return envEmails
     .split(',')
     .map((e) => e.trim().toLowerCase())

@@ -5,6 +5,7 @@ import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import Image from 'next/image'
 import { X, ExternalLink, Code2, Layout, ChevronLeft, ChevronRight } from 'lucide-react'
 import { GithubIcon } from '@/components/icons/SocialIcons'
+import { TextAnimate } from '@/components/ui/TextAnimate'
 import projectsData from '@/data/projects.json'
 
 export interface Project {
@@ -350,12 +351,12 @@ export function ProjectsReel() {
       onPointerUp={handlePointerUp}
       onPointerLeave={handlePointerUp}
       onWheel={handleWheel}
-      className={`relative w-full min-h-screen snap-start flex flex-col justify-between overflow-hidden select-none pt-24 pb-10 ${
+      className={`relative w-full min-h-screen flex flex-col justify-between overflow-hidden select-none pt-24 pb-28 ${
         isDragging ? 'cursor-grabbing' : 'cursor-grab'
       }`}
       style={{
         background:
-          'radial-gradient(ellipse 90% 80% at 50% 40%, #4B5A50 0%, #323C36 55%, #1B201D 100%)',
+          'linear-gradient(to bottom, #232B26 0%, #323C36 22%, #4B5A50 52%, #2D3731 82%, #4B5A50 100%)',
         touchAction: 'pan-y',
       }}
       aria-label="3D Projects Ring"
@@ -366,9 +367,13 @@ export function ProjectsReel() {
           <span className="text-xs font-mono uppercase tracking-widest text-vermilion font-semibold block mb-1.5">
             Selected work • Drag or spin
           </span>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-ivory">
+          <TextAnimate
+            as="h2"
+            staggerDelay={0.07}
+            className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-ivory"
+          >
             Projects Ring
-          </h2>
+          </TextAnimate>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
@@ -451,12 +456,13 @@ export function ProjectsReel() {
         </div>
       )}
 
-      {/* Soft Ivory Mist along bottom horizon */}
+      {/* Soft Ivory Mist & Seamless Dissolve into Services (#F1EEE3) */}
       <div
-        className="absolute -left-[6%] -right-[6%] -bottom-[4%] h-[38%] pointer-events-none z-[3]"
+        aria-hidden="true"
+        className="absolute inset-x-0 bottom-0 h-44 pointer-events-none z-[3]"
         style={{
           background:
-            'radial-gradient(60% 70% at 20% 100%, rgba(241,238,227,0.22), transparent 70%), radial-gradient(55% 60% at 80% 100%, rgba(241,238,227,0.18), transparent 72%), linear-gradient(to top, rgba(241,238,227,0.14), transparent 75%)',
+            'linear-gradient(to bottom, transparent 0%, rgba(241, 238, 227, 0.18) 38%, rgba(241, 238, 227, 0.65) 72%, #F1EEE3 100%)',
         }}
       />
 

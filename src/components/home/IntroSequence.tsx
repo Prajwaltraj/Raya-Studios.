@@ -15,6 +15,7 @@ const ROWS = 4
 
 export function IntroSequence({ onBreakStart, onComplete }: IntroSequenceProps) {
   const videoRef = useRef<HTMLVideoElement>(null)
+  const transitioningRef = useRef(false)
   const [phase, setPhase] = useState<Phase>('video')
   const [videoZooming, setVideoZooming] = useState(false)
   const [autoplayBlocked, setAutoplayBlocked] = useState(false)
@@ -26,7 +27,8 @@ export function IntroSequence({ onBreakStart, onComplete }: IntroSequenceProps) 
   }, [onComplete])
 
   const goToLogo = useCallback(() => {
-    if (videoZooming || phase !== 'video') return
+    if (transitioningRef.current) return
+    transitioningRef.current = true
     if (shouldReduceMotion) {
       finishIntro()
       return
@@ -34,7 +36,7 @@ export function IntroSequence({ onBreakStart, onComplete }: IntroSequenceProps) 
     setVideoZooming(true)
     // Smooth overlap as the video zoom-out finishes
     setTimeout(() => setPhase('logo'), 850)
-  }, [videoZooming, phase, shouldReduceMotion, finishIntro])
+  }, [shouldReduceMotion, finishIntro])
 
   // Preload logo.webp immediately so it is decoded before the transition
   useEffect(() => {
@@ -58,8 +60,20 @@ export function IntroSequence({ onBreakStart, onComplete }: IntroSequenceProps) 
     }
 
     const handleEnded = () => goToLogo()
+    const handleError = () => goToLogo()
     video.addEventListener('ended', handleEnded)
-    return () => video.removeEventListener('ended', handleEnded)
+    video.addEventListener('error', handleError)
+
+    // Safety fallback in case the video stalls or never fires ended
+    const safetyTimer = setTimeout(() => {
+      if (!transitioningRef.current) goToLogo()
+    }, 10500)
+
+    return () => {
+      video.removeEventListener('ended', handleEnded)
+      video.removeEventListener('error', handleError)
+      clearTimeout(safetyTimer)
+    }
   }, [shouldReduceMotion, goToLogo, finishIntro])
 
   if (phase === 'done') return null
@@ -109,16 +123,14 @@ export function IntroSequence({ onBreakStart, onComplete }: IntroSequenceProps) 
           </motion.div>
 
           {/* Skip / autoplay-blocked button */}
-          <motion.button
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: autoplayBlocked ? 0 : 0.6 }}
+          <button
+            type="button"
             onClick={goToLogo}
-            className="absolute bottom-10 right-10 px-5 py-2.5 text-sm font-mono uppercase tracking-widest text-ivory border border-ivory/40 rounded-full hover:border-ivory transition-colors backdrop-blur-sm bg-black/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion pointer-events-auto"
+            className="absolute bottom-10 right-10 z-20 px-5 py-2.5 text-sm font-mono uppercase tracking-widest text-ivory border border-ivory/40 rounded-full hover:border-ivory transition-colors backdrop-blur-sm bg-black/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion pointer-events-auto"
             aria-label="Skip intro"
           >
             {autoplayBlocked ? 'Enter →' : 'Skip intro'}
-          </motion.button>
+          </button>
         </motion.div>
       )}
 

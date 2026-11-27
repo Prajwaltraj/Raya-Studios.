@@ -33,27 +33,25 @@ const schema = z.object({
   website_url: z.string().optional(), // honeypot
 })
 
-// ── Simple sanitise ──
 function sanitise(s: string) {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 }
 
 // ── Nodemailer (optional SMTP) ──
-async function sendEmail(data: z.infer<typeof schema>) {
+async function sendEmail(data: z.infer<typeof schema>): Promise<boolean> {
   const smtpHost = process.env.SMTP_HOST
   const smtpPort = Number(process.env.SMTP_PORT) || 587
   const smtpUser = process.env.SMTP_USER
   const smtpPass = process.env.SMTP_PASS
-  const contactTo = process.env.CONTACT_TO || smtpUser
+  const contactTo = process.env.CONTACT_TO || 'meet.raya26@gmail.com'
 
   if (!smtpHost || !smtpUser || !smtpPass) {
-    // Dev fallback — log to console
-    console.log('[RAYA contact form] New inquiry (SMTP not configured):')
-    console.log(JSON.stringify(data, null, 2))
-    return
+    console.log(
+      `[RAYA Contact] Inquiry from ${data.name} (${data.email}) saved to /admin. Configure SMTP_HOST, SMTP_USER, and SMTP_PASS in .env to also forward emails to ${contactTo}.`
+    )
+    return false
   }
 
-  // Lazy-load nodemailer to avoid import errors if not installed
   const nodemailer = await import('nodemailer')
   const transporter = nodemailer.createTransport({
     host: smtpHost,
@@ -66,16 +64,30 @@ async function sendEmail(data: z.infer<typeof schema>) {
     from: `"RAYA Contact Form" <${smtpUser}>`,
     to: contactTo,
     replyTo: data.email,
-    subject: `New inquiry from ${sanitise(data.name)} — ${data.services.join(', ')}`,
+    subject: `New RAYA inquiry from ${sanitise(data.name)} — ${data.services.join(', ')}`,
     text: [
       `Name: ${data.name}`,
       `Email: ${data.email}`,
-      `Services: ${data.services.join(', ')}`,
+      `Project Type: ${data.services.join(', ')}`,
       `Budget: ${data.budgetRange}`,
       `Timeline: ${data.timeline}`,
       `\nMessage:\n${data.brief}`,
     ].join('\n'),
+    html: `
+      <div style="font-family:Inter,system-ui,sans-serif;background:#F1EEE3;color:#4B5A50;padding:24px;border-radius:12px;">
+        <h2 style="margin:0 0 12px;color:#4B5A50;">New Project Inquiry — RAYA</h2>
+        <p><strong>Name:</strong> ${sanitise(data.name)}</p>
+        <p><strong>Email:</strong> <a href="mailto:${sanitise(data.email)}">${sanitise(data.email)}</a></p>
+        <p><strong>Project Type:</strong> ${sanitise(data.services.join(', '))}</p>
+        <p><strong>Budget:</strong> ${sanitise(data.budgetRange)}</p>
+        <p><strong>Timeline:</strong> ${sanitise(data.timeline)}</p>
+        <hr style="border:none;border-top:1px solid #C8BEA3;margin:16px 0;" />
+        <p style="white-space:pre-wrap;">${sanitise(data.brief)}</p>
+      </div>
+    `,
   })
+
+  return true
 }
 
 export async function POST(req: NextRequest) {
@@ -107,10 +119,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: true, message: 'Inquiry received.' })
     }
 
-    // Persist to DB (Prisma)
+    // Persist to DB (Prisma -> visible at /admin)
+    let savedToDb = false
+    let leadId: string | undefined
     try {
       const { prisma } = await import('@/lib/prisma')
-      await prisma.contactLead.create({
+      const lead = await prisma.contactLead.create({
         data: {
           name: sanitise(data.name),
           email: sanitise(data.email.toLowerCase()),
@@ -125,26 +139,38 @@ export async function POST(req: NextRequest) {
           status: 'New',
         },
       })
+      savedToDb = true
+      leadId = lead.id
     } catch (dbErr) {
       console.error('[RAYA contact] DB write failed:', dbErr)
-      // Don't block the user — still send email
     }
 
-    // Send email
+    // Send email if SMTP is configured
+    let emailSent = false
     try {
-      await sendEmail(data)
+      emailSent = await sendEmail(data)
     } catch (mailErr) {
       console.error('[RAYA contact] Email failed:', mailErr)
     }
 
+    if (!savedToDb && !emailSent) {
+      return NextResponse.json(
+        { error: 'Unable to save or send your message. Please email us directly at meet.raya26@gmail.com.' },
+        { status: 500 }
+      )
+    }
+
     return NextResponse.json({
       success: true,
+      leadId,
+      savedToDb,
+      emailSent,
       message: 'Inquiry received. Yashaswi and Prajwal will reply within 24 hours.',
     })
   } catch (err: any) {
     console.error('[RAYA contact] Error:', err)
     return NextResponse.json(
-      { error: 'Failed to process inquiry. Please try again or email us directly.' },
+      { error: 'Failed to process inquiry. Please try again or email us directly at meet.raya26@gmail.com.' },
       { status: 500 }
     )
   }
