@@ -93,23 +93,9 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
   return (
     <section
       id="contact"
-      className="relative min-h-screen flex flex-col justify-center pt-24 pb-36 text-sage overflow-hidden"
-      style={{
-        background:
-          'radial-gradient(ellipse 70% 45% at 25% 25%, rgba(242, 11, 11, 0.08) 0%, transparent 65%), radial-gradient(ellipse 75% 50% at 80% 55%, rgba(75, 90, 80, 0.18) 0%, transparent 68%), linear-gradient(to bottom, #E7E5D9 0%, #E2E2D6 72%, rgba(75, 90, 80, 0.55) 90%, #4B5A50 100%)',
-      }}
+      className="min-h-screen flex flex-col justify-center py-24 bg-ivory text-sage"
     >
-      {/* Continuous architectural blueprint grid fading into the sage footer */}
-      <div
-        aria-hidden="true"
-        className="raya-studio-grid pointer-events-none absolute inset-0 opacity-80"
-        style={{
-          maskImage: 'linear-gradient(to bottom, black 0%, black 75%, transparent 96%)',
-          WebkitMaskImage: 'linear-gradient(to bottom, black 0%, black 75%, transparent 96%)',
-        }}
-      />
-
-      <div className="relative z-10 max-w-6xl mx-auto px-6 md:px-10 w-full">
+      <div className="max-w-6xl mx-auto px-6 md:px-10 w-full">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
