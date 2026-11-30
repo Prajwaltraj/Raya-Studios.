@@ -66,7 +66,7 @@
     "role": "Frontend Development & UI Design",
     "description": "A modern, high-performance gym landing page built with HTML.",
     "stack": ["HTML", "CSS"],
-    "liveUrl": "",
+    "liveUrl": "https://iron-pulse-fitness-nine.vercel.app/",
     "repoUrl": "https://github.com/pmyashaswi-hub/iron-pulse-fitness",
     "images": [],
     "featured": false
