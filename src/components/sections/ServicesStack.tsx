@@ -56,11 +56,11 @@ function ServiceFlipCard({
 
   return (
     <div
-      className="relative min-h-[420px] sm:min-h-[440px] w-full md:last:col-span-2 lg:last:col-span-1"
+      className="relative min-h-[460px] sm:min-h-[440px] w-full md:last:col-span-2 lg:last:col-span-1"
       style={{ perspective: '1200px' }}
     >
       <motion.div
-        className="relative w-full h-full min-h-[420px] sm:min-h-[440px]"
+        className="relative w-full h-full min-h-[460px] sm:min-h-[440px]"
         style={{ transformStyle: 'preserve-3d' }}
         animate={
           shouldReduceMotion
@@ -77,8 +77,10 @@ function ServiceFlipCard({
         <div
           aria-hidden={isFlipped}
           className={`absolute inset-0 transition-all duration-300 ${
-            isFlipped && shouldReduceMotion ? 'opacity-0 pointer-events-none' : 'opacity-100'
-          } ${isFlipped ? '' : 'hover:-translate-y-1'}`}
+            isFlipped
+              ? 'opacity-0 pointer-events-none'
+              : 'opacity-100 pointer-events-auto hover:-translate-y-1'
+          }`}
           style={{ backfaceVisibility: 'hidden' }}
         >
           <MagicCard
@@ -152,11 +154,9 @@ function ServiceFlipCard({
           id={backId}
           aria-hidden={!isFlipped}
           className={`absolute inset-0 flex flex-col justify-between p-6 rounded-2xl text-ivory border border-vermilion shadow-elevated overflow-y-auto transition-opacity duration-200 ${
-            shouldReduceMotion
-              ? isFlipped
-                ? 'opacity-100 pointer-events-auto'
-                : 'opacity-0 pointer-events-none'
-              : ''
+            isFlipped
+              ? 'opacity-100 pointer-events-auto z-20'
+              : 'opacity-0 pointer-events-none z-0'
           }`}
           style={{
             backfaceVisibility: 'hidden',
@@ -216,9 +216,9 @@ function ServiceFlipCard({
             ref={backBtnRef}
             type="button"
             onClick={onClose}
-            className="mt-5 w-full py-2.5 px-4 rounded-full border border-ivory/35 text-ivory font-bold text-base hover:border-vermilion hover:bg-vermilion/15 transition-colors inline-flex items-center justify-center gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-vermilion"
+            className="relative z-30 mt-5 w-full py-3 px-4 min-h-[44px] rounded-full border border-ivory/35 text-ivory font-bold text-base hover:border-vermilion hover:bg-vermilion/20 transition-colors inline-flex items-center justify-center gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-vermilion"
           >
-            <RotateCcw className="w-4 h-4" aria-hidden="true" />
+            <RotateCcw className="w-4 h-4 text-vermilion" aria-hidden="true" />
             <span>Back</span>
           </button>
         </div>
@@ -246,6 +246,7 @@ export function ServicesStack() {
   return (
     <section
       id="services"
+      data-header-theme="light"
       aria-labelledby="services-title"
       className="relative min-h-screen flex flex-col justify-center py-24 text-sage overflow-x-clip"
       style={{

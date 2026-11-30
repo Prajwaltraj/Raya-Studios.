@@ -126,7 +126,7 @@ export function IntroSequence({ onBreakStart, onComplete }: IntroSequenceProps) 
           <button
             type="button"
             onClick={goToLogo}
-            className="absolute bottom-10 right-10 z-20 px-5 py-2.5 text-sm font-mono uppercase tracking-widest text-ivory border border-ivory/40 rounded-full hover:border-ivory transition-colors backdrop-blur-sm bg-black/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion pointer-events-auto"
+            className="absolute bottom-6 right-6 sm:bottom-10 sm:right-10 z-20 px-4 py-2 sm:px-5 sm:py-2.5 text-xs sm:text-sm font-mono uppercase tracking-widest text-ivory border border-ivory/40 rounded-full hover:border-ivory transition-colors backdrop-blur-sm bg-black/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion pointer-events-auto shadow-lg"
             aria-label="Skip intro"
           >
             {autoplayBlocked ? 'Enter →' : 'Skip intro'}

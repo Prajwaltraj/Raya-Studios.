@@ -111,8 +111,13 @@ function DetailPanel({
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 40 }}
           transition={{ type: 'spring', damping: 26, stiffness: 280 }}
-          className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-ivory text-sage shadow-2xl z-10"
+          className="relative w-full max-w-2xl max-h-[88vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-ivory text-sage shadow-2xl z-10"
         >
+          {/* Mobile drag handle */}
+          <div className="sm:hidden flex justify-center pt-2.5 pb-1">
+            <span className="w-10 h-1 rounded-full bg-sage-300" />
+          </div>
+
           <div className="sticky top-0 bg-ivory/95 backdrop-blur-sm flex items-center justify-between p-5 border-b border-ivory-400">
             <div>
               <span className="text-xs font-mono uppercase tracking-widest text-sage-500">
@@ -185,13 +190,13 @@ function DetailPanel({
               </div>
             </div>
 
-            <div className="flex flex-wrap gap-3 pt-2 border-t border-ivory-400">
+            <div className="flex flex-col sm:flex-row gap-3 pt-3 border-t border-ivory-400">
               {project.liveUrl && (
                 <a
                   href={project.liveUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-vermilion text-ivory font-bold text-lg hover:bg-vermilion-hover transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-vermilion text-ivory font-bold text-sm sm:text-base hover:bg-vermilion-hover transition-colors shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion"
                 >
                   <span>Live Demo</span>
                   <ExternalLink className="w-4 h-4" />
@@ -202,7 +207,7 @@ function DetailPanel({
                   href={project.repoUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-sage-800 text-ivory text-sm font-medium hover:bg-sage-900 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage-500"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-sage-800 text-ivory text-sm font-medium hover:bg-sage-900 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage-500"
                 >
                   <GithubIcon className="w-4 h-4" />
                   <span>View on GitHub</span>
@@ -230,19 +235,22 @@ export function ProjectsReel() {
   const targetRotRef = useRef(0)
   const currentRotRef = useRef(0)
   const dragStartXRef = useRef(0)
+  const dragStartYRef = useRef(0)
   const dragStartRotRef = useRef(0)
   const draggedMovedRef = useRef(false)
+  const isHorizontalDragRef = useRef(false)
   const hoveredRef = useRef<number | null>(null)
   const isDraggingRef = useRef(false)
 
   hoveredRef.current = hoveredSlot
   isDraggingRef.current = isDragging
 
-  // Responsive ring scale (matches prompt: 1.0 desktop, 0.82 tablet, 0.65 mobile)
+  // Responsive ring scale
   useEffect(() => {
     const updateScale = () => {
       const w = window.innerWidth
-      if (w < 640) setRingScale(0.62)
+      if (w < 400) setRingScale(0.52)
+      else if (w < 640) setRingScale(0.62)
       else if (w < 1024) setRingScale(0.82)
       else setRingScale(1.0)
     }
@@ -307,24 +315,38 @@ export function ProjectsReel() {
     return () => cancelAnimationFrame(rafId)
   }, [shouldReduceMotion, active])
 
-  // Pointer drag handlers
+  // Pointer drag handlers with vertical scroll disambiguation
   const handlePointerDown = (e: React.PointerEvent) => {
     if (e.button !== 0) return
-    setIsDragging(true)
     dragStartXRef.current = e.clientX
+    dragStartYRef.current = e.clientY
     dragStartRotRef.current = targetRotRef.current
     draggedMovedRef.current = false
+    isHorizontalDragRef.current = false
   }
 
   const handlePointerMove = (e: React.PointerEvent) => {
-    if (!isDraggingRef.current) return
     const dx = e.clientX - dragStartXRef.current
+    const dy = e.clientY - dragStartYRef.current
+
+    if (!isHorizontalDragRef.current) {
+      if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
+        isHorizontalDragRef.current = true
+        setIsDragging(true)
+      } else if (Math.abs(dy) > 10) {
+        return
+      }
+    }
+
+    if (!isHorizontalDragRef.current) return
+
     if (Math.abs(dx) > 5) draggedMovedRef.current = true
     targetRotRef.current = dragStartRotRef.current - dx * 0.22
   }
 
   const handlePointerUp = () => {
     setIsDragging(false)
+    isHorizontalDragRef.current = false
     setTimeout(() => {
       draggedMovedRef.current = false
     }, 60)
@@ -345,6 +367,7 @@ export function ProjectsReel() {
   return (
     <section
       id="reel"
+      data-header-theme="dark"
       ref={stageRef}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
@@ -379,7 +402,7 @@ export function ProjectsReel() {
         <div className="flex flex-wrap items-center gap-3">
           {/* Role/World Filter Pills */}
           <div
-            className="flex flex-wrap gap-1 p-1 rounded-full bg-sage-950/50 backdrop-blur-sm border border-ivory/15"
+            className="flex items-center gap-1 p-1 rounded-full bg-sage-950/50 backdrop-blur-sm border border-ivory/15 overflow-x-auto max-w-full [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             role="group"
             aria-label="Filter projects by category"
           >

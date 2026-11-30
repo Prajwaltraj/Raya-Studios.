@@ -84,7 +84,7 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
   }
 
   const inputClass = (field: keyof FieldErrors) =>
-    `w-full px-4 py-3 rounded-xl border text-sm text-sage bg-ivory placeholder:text-sage-400 focus:outline-none transition-colors ${
+    `w-full px-4 py-3 rounded-xl border text-base sm:text-sm text-sage bg-ivory placeholder:text-sage-400 focus:outline-none transition-colors ${
       errors[field]
         ? 'border-vermilion focus:border-vermilion'
         : 'border-ivory-400 focus:border-sage'
@@ -93,6 +93,7 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
   return (
     <section
       id="contact"
+      data-header-theme="light"
       className="min-h-screen flex flex-col justify-center py-24 bg-ivory text-sage"
     >
       <div className="max-w-6xl mx-auto px-6 md:px-10 w-full">
@@ -138,7 +139,7 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
               <form
                 onSubmit={handleSubmit}
                 noValidate
-                className="p-8 sm:p-10 rounded-2xl bg-ivory-100 border border-ivory-400 shadow-sm space-y-6"
+                className="p-5 sm:p-8 md:p-10 rounded-2xl bg-ivory-100 border border-ivory-400 shadow-sm space-y-6"
               >
                 {/* Honeypot — hidden from real users */}
                 <div style={{ display: 'none' }} aria-hidden>
@@ -224,7 +225,7 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
                     id="cf-budget"
                     value={budget}
                     onChange={(e) => setBudget(e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl border border-ivory-400 focus:border-sage text-sm text-sage bg-ivory focus:outline-none appearance-none transition-colors"
+                    className="w-full px-4 py-3 rounded-xl border border-ivory-400 focus:border-sage text-base sm:text-sm text-sage bg-ivory focus:outline-none appearance-none transition-colors"
                   >
                     <option value="">Not sure yet</option>
                     {BUDGET_OPTIONS.map((b) => (
@@ -260,7 +261,7 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-vermilion text-ivory font-bold text-lg hover:bg-vermilion-hover disabled:opacity-50 transition-all transform hover:-translate-y-0.5 shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 min-h-[48px] rounded-full bg-vermilion text-ivory font-bold text-base sm:text-lg hover:bg-vermilion-hover disabled:opacity-50 transition-all transform hover:-translate-y-0.5 shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vermilion"
                   >
                     {submitting ? 'Sending…' : (
                       <>

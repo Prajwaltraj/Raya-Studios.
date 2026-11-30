@@ -39,7 +39,8 @@ export function AboutFounders() {
   return (
     <section
       id="about"
-      className="relative h-screen min-h-[680px] w-full overflow-hidden snap-start bg-sage-950 text-ivory"
+      data-header-theme="dark"
+      className="relative min-h-[100dvh] h-auto md:h-screen w-full overflow-hidden bg-sage-950 text-ivory py-24 sm:py-28 md:py-0 flex flex-col justify-between"
       aria-label="About the founders"
     >
       {/* Full-bleed 16:9 background portraits with 700ms opacity crossfade */}
@@ -128,33 +129,37 @@ export function AboutFounders() {
           </div>
 
           {/* Meta footer */}
-          <div className="border-t border-ivory/25 pt-5 flex flex-wrap items-center justify-between gap-4 text-sm font-medium">
-            <span
-              key={`name-${slide.name}`}
-              className="text-ivory font-semibold animate-[fadeIn_0.5s_ease]"
-            >
-              {slide.name}
-            </span>
+          <div className="border-t border-ivory/25 pt-5 flex flex-wrap items-center justify-between gap-3 text-sm font-medium">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span
+                key={`name-${slide.name}`}
+                className="text-ivory font-semibold animate-[fadeIn_0.5s_ease]"
+              >
+                {slide.name}
+              </span>
 
-            <span
-              key={`role-${slide.role}`}
-              className="hidden sm:inline text-ivory/80"
-            >
-              {slide.role}
-            </span>
+              <span
+                key={`role-${slide.role}`}
+                className="text-xs sm:text-sm text-ivory/75 font-mono"
+              >
+                — {slide.role}
+              </span>
+            </div>
 
-            <span className="hidden md:inline text-ivory/75">
-              Two founders. One studio.
-            </span>
+            <div className="flex items-center gap-4">
+              <span className="hidden md:inline text-ivory/70 text-xs font-mono">
+                Two founders. One studio.
+              </span>
 
-            <a
-              href={slide.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-ivory underline decoration-vermilion underline-offset-4 transition-colors hover:text-vermilion"
-            >
-              GitHub
-            </a>
+              <a
+                href={slide.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-ivory underline decoration-vermilion underline-offset-4 transition-colors hover:text-vermilion text-xs sm:text-sm font-mono"
+              >
+                GitHub ↗
+              </a>
+            </div>
           </div>
         </div>
       </div>

@@ -18,7 +18,7 @@ const YEAR = new Date().getFullYear()
 
 export function Footer() {
   return (
-    <footer className="bg-sage text-ivory pt-16 pb-10">
+    <footer data-header-theme="dark" className="bg-sage text-ivory pt-16 pb-10">
       <div className="max-w-7xl mx-auto px-6 md:px-10">
         {/* Top row */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-ivory/10">

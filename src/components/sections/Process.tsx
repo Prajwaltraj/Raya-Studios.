@@ -187,6 +187,7 @@ export function Process() {
   return (
     <section
       id="process"
+      data-header-theme="light"
       ref={sectionRef}
       aria-labelledby="process-title"
       className="relative min-h-screen flex flex-col justify-center py-24 text-sage overflow-x-clip"
