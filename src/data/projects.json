@@ -18,7 +18,7 @@
     "role": "Full-Stack Development",
     "description": "A Next.js and TypeScript portfolio web application showcasing AI and machine learning work.",
     "stack": ["TypeScript", "Next.js", "React"],
-    "liveUrl": "",
+    "liveUrl": "https://aiml-portfolio-murex.vercel.app/",
     "repoUrl": "https://github.com/pmyashaswi-hub/aiml-portfolio",
     "images": [],
     "featured": true
@@ -42,7 +42,7 @@
     "role": "ML Pipeline & Clinical Web Interface",
     "description": "An end-to-end edge-to-cloud clinical workstation and deep learning system for real-time 256 Hz dual-channel in-ear EEG monitoring, seizure detection, and neurological disorder classification.",
     "stack": ["Python", "HTML", "Deep Learning"],
-    "liveUrl": "",
+    "liveUrl": "https://eeg-seizure-detection-rnbu.onrender.com/",
     "repoUrl": "https://github.com/pmyashaswi-hub/eeg-seizure-detection",
     "images": [],
     "featured": true
@@ -78,7 +78,7 @@
     "role": "UI/UX Design & Frontend Development",
     "description": "Web portal and event platform for CBC 2.0, built with JavaScript and deployed on Vercel.",
     "stack": ["JavaScript", "CSS", "Vercel"],
-    "liveUrl": "https://cbc-2-alpha.vercel.app",
+    "liveUrl": "https://cbc-2.pages.dev/",
     "repoUrl": "https://github.com/Prajwaltraj/CBC-2",
     "images": [],
     "featured": true
