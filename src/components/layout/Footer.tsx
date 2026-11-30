@@ -30,6 +30,7 @@ export function Footer() {
                 alt="RAYA studio logo"
                 width={40}
                 height={40}
+                loading="lazy"
                 className="rounded-sm object-contain"
               />
               <span className="text-2xl font-bold text-ivory tracking-tight" style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>

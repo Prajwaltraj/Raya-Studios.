@@ -1,7 +1,13 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import './globals.css'
 import { ClerkAuthProvider } from '@/components/auth/ClerkAuthProvider'
 import { AnalyticsTracker } from '@/components/analytics/AnalyticsTracker'
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 5,
+}
 
 export const metadata: Metadata = {
   title: 'RAYA — Full-Stack & UI/UX Studio',

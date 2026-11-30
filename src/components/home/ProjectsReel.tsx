@@ -150,6 +150,7 @@ function DetailPanel({
                       src={img}
                       alt={`${project.title} screenshot ${i + 1}`}
                       fill
+                      loading="lazy"
                       className="object-cover"
                       sizes="(max-width: 672px) 100vw, 672px"
                     />
@@ -239,28 +240,45 @@ export function ProjectsReel() {
   const dragStartRotRef = useRef(0)
   const draggedMovedRef = useRef(false)
   const isHorizontalDragRef = useRef(false)
+  const pauseAutoSpinUntilRef = useRef(0)
   const hoveredRef = useRef<number | null>(null)
   const isDraggingRef = useRef(false)
 
   hoveredRef.current = hoveredSlot
   isDraggingRef.current = isDragging
 
-  // Responsive ring scale
+  // Responsive ring scale (zoomed in so cards are bold, prominent, and legible)
   useEffect(() => {
     const updateScale = () => {
       const w = window.innerWidth
-      if (w < 400) setRingScale(0.52)
-      else if (w < 640) setRingScale(0.62)
-      else if (w < 1024) setRingScale(0.82)
-      else setRingScale(1.0)
+      if (w < 480) setRingScale(0.92)
+      else if (w < 768) setRingScale(1.0)
+      else if (w < 1200) setRingScale(1.08)
+      else setRingScale(1.15)
     }
     updateScale()
     window.addEventListener('resize', updateScale)
     return () => window.removeEventListener('resize', updateScale)
   }, [])
 
+  // Pause heavy 3D calculations when Reel is off-screen
+  const [isInView, setIsInView] = useState(false)
+  useEffect(() => {
+    const el = stageRef.current
+    if (!el) return
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        setIsInView(entry.isIntersecting)
+      },
+      { rootMargin: '100px' }
+    )
+    obs.observe(el)
+    return () => obs.disconnect()
+  }, [])
+
   // 3D Cylindrical Ring animation loop (spring-eased rotation + auto-spin)
   useEffect(() => {
+    if (!isInView) return
     let rafId: number
     let lastTime = performance.now()
     const RADIUS = 760
@@ -270,9 +288,10 @@ export function ProjectsReel() {
       const dt = Math.min((now - lastTime) / 16.67, 3)
       lastTime = now
 
-      if (!shouldReduceMotion && !isDraggingRef.current && !active) {
-        const speedFactor = hoveredRef.current !== null ? 0.18 : 1
-        targetRotRef.current += 0.18 * speedFactor * dt
+      const isAutoSpinPaused = now < pauseAutoSpinUntilRef.current
+      if (!shouldReduceMotion && !isDraggingRef.current && !active && !isAutoSpinPaused) {
+        const speedFactor = hoveredRef.current !== null ? 0.18 : 0.6
+        targetRotRef.current += 0.12 * speedFactor * dt
       }
 
       if (shouldReduceMotion) {
@@ -288,24 +307,26 @@ export function ProjectsReel() {
         const el = cardRefs.current[i]
         if (!el) continue
 
-        // Angle wrapped to [-180, 180]
-        const raw = (360 * i) / SLOTS + rot + 180
-        const angle = ((((raw % 360) + 360) % 360) - 180)
-        const rad = (angle * Math.PI) / 180
+        // Wrap angle to [-180, 180] with 0 facing the viewer in front center
+        const angle = ((((360 * i) / SLOTS + rot) % 360) + 540) % 360 - 180
+        const absAngle = Math.abs(angle)
 
-        const x = -Math.sin(rad) * RADIUS
-        const z = -Math.cos(rad) * RADIUS
-
-        // Hide cards behind camera or outside ±98° arc
-        if (z >= PERSPECTIVE - 100 || Math.abs(angle) > 98) {
+        // Show only the front arc facing the viewer (visible ±72°)
+        if (absAngle > 72) {
           el.style.opacity = '0'
           el.style.pointerEvents = 'none'
+          el.style.display = 'none'
           continue
         }
 
-        el.style.opacity = '1'
+        const rad = (angle * Math.PI) / 180
+        const x = Math.sin(rad) * RADIUS
+        const z = RADIUS * (Math.cos(rad) - 1)
+
+        el.style.display = 'block'
+        el.style.opacity = (1 - (absAngle / 80) * 0.35).toFixed(2)
         el.style.pointerEvents = 'auto'
-        el.style.transform = `translate3d(${x.toFixed(1)}px, 0px, ${z.toFixed(1)}px) rotateY(${angle.toFixed(2)}deg)`
+        el.style.transform = `translate3d(${x.toFixed(1)}px, 0px, ${z.toFixed(1)}px) rotateY(${(-angle).toFixed(2)}deg)`
       }
 
       rafId = requestAnimationFrame(tick)
@@ -313,11 +334,12 @@ export function ProjectsReel() {
 
     rafId = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(rafId)
-  }, [shouldReduceMotion, active])
+  }, [shouldReduceMotion, active, isInView])
 
   // Pointer drag handlers with vertical scroll disambiguation
   const handlePointerDown = (e: React.PointerEvent) => {
     if (e.button !== 0) return
+    pauseAutoSpinUntilRef.current = performance.now() + 8000
     dragStartXRef.current = e.clientX
     dragStartYRef.current = e.clientY
     dragStartRotRef.current = targetRotRef.current
@@ -333,6 +355,7 @@ export function ProjectsReel() {
       if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
         isHorizontalDragRef.current = true
         setIsDragging(true)
+        pauseAutoSpinUntilRef.current = performance.now() + 8000
       } else if (Math.abs(dy) > 10) {
         return
       }
@@ -341,12 +364,15 @@ export function ProjectsReel() {
     if (!isHorizontalDragRef.current) return
 
     if (Math.abs(dx) > 5) draggedMovedRef.current = true
-    targetRotRef.current = dragStartRotRef.current - dx * 0.22
+    targetRotRef.current = dragStartRotRef.current + dx * 0.22
   }
 
   const handlePointerUp = () => {
     setIsDragging(false)
     isHorizontalDragRef.current = false
+    // Snap to nearest 22.5 deg slot so the card locks dead center
+    targetRotRef.current = Math.round(targetRotRef.current / 22.5) * 22.5
+    pauseAutoSpinUntilRef.current = performance.now() + 8000
     setTimeout(() => {
       draggedMovedRef.current = false
     }, 60)
@@ -355,13 +381,15 @@ export function ProjectsReel() {
   // Horizontal trackpad / Shift+Wheel spin (leaves vertical page scroll intact)
   const handleWheel = useCallback((e: React.WheelEvent) => {
     if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.shiftKey) {
+      pauseAutoSpinUntilRef.current = performance.now() + 8000
       const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY
       targetRotRef.current += Math.max(-180, Math.min(180, delta)) * 0.16
     }
   }, [])
 
   const spinBy = (deg: number) => {
-    targetRotRef.current += deg
+    pauseAutoSpinUntilRef.current = performance.now() + 8000
+    targetRotRef.current = Math.round((targetRotRef.current + deg) / 22.5) * 22.5
   }
 
   return (
@@ -443,9 +471,9 @@ export function ProjectsReel() {
         </div>
       </div>
 
-      {/* Ambient Light Motes & Petals */}
+      {/* Ambient Light Motes & Petals (desktop only to preserve mobile 60fps) */}
       {!shouldReduceMotion && (
-        <div className="absolute inset-0 pointer-events-none overflow-hidden z-[1]">
+        <div className="hidden sm:block absolute inset-0 pointer-events-none overflow-hidden z-[1]">
           {MOTES.map((m, idx) => (
             <span
               key={idx}
@@ -491,10 +519,10 @@ export function ProjectsReel() {
 
       {/* Full-Screen 3D Cylindrical Ring Perspective Lens */}
       <div
-        className="relative flex-1 w-full z-[2] flex items-center justify-center min-h-[380px]"
+        className="relative flex-1 w-full z-[2] flex items-center justify-center min-h-[380px] overflow-hidden"
         style={{
-          perspective: `${780 * ringScale}px`,
-          perspectiveOrigin: '50% 48%',
+          perspective: `${900 * ringScale}px`,
+          perspectiveOrigin: '50% 50%',
         }}
       >
         <div
@@ -538,7 +566,7 @@ export function ProjectsReel() {
                   setCardTilt({ rx: -14 * ny, ry: 18 * nx })
                 }}
                 aria-label={`Open project: ${project.title}`}
-                className="group absolute -top-[90px] -left-[160px] w-[320px] h-[180px] text-left focus-visible:outline-none"
+                className="group absolute -top-[95px] -left-[150px] w-[300px] h-[190px] sm:-left-[165px] sm:w-[330px] sm:h-[190px] text-left focus-visible:outline-none"
                 style={{
                   transformStyle: 'preserve-3d',
                   backfaceVisibility: 'hidden',

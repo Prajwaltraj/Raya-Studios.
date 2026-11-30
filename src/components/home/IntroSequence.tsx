@@ -100,7 +100,7 @@ export function IntroSequence({ onBreakStart, onComplete }: IntroSequenceProps) 
             autoPlay
             muted
             playsInline
-            preload="auto"
+            preload="metadata"
             poster="/assets/logo.webp"
             className="w-full h-full object-cover"
           >
@@ -201,21 +201,23 @@ function LogoCubeBreak({
     return () => clearTimeout(doneTimer)
   }, [breaking, onBreakDone])
 
-  // Render a single crisp full-screen logo while holding, then swap to 20 GPU-accelerated cubes only when breaking
+  // Render a crisp contained logo while holding, then swap to 20 GPU-accelerated cubes only when breaking
   if (!breaking) {
     return (
       <motion.div
-        className="fixed inset-0 w-screen h-screen bg-sage overflow-hidden will-change-transform"
-        initial={{ opacity: 0, scale: 1.06 }}
+        className="fixed inset-0 w-screen h-screen bg-sage overflow-hidden flex items-center justify-center will-change-transform"
+        initial={{ opacity: 0, scale: 1.04 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
       >
-        {/* Full-screen edge-to-edge logo */}
-        <img
-          src="/assets/logo.webp"
-          alt="RAYA studio logo"
-          className="w-full h-full object-cover object-center"
-        />
+        {/* Crisp logo: properly placed and scaled for mobile screens without clipping */}
+        <div className="relative w-full h-full flex items-center justify-center p-6 sm:p-12">
+          <img
+            src="/assets/logo.webp"
+            alt="RAYA studio logo"
+            className="w-auto h-auto max-w-[85vw] max-h-[72vh] sm:max-w-[70vw] sm:max-h-[70vh] object-contain object-center drop-shadow-[0_12px_36px_rgba(0,0,0,0.35)]"
+          />
+        </div>
 
         {/* Soft edge blend + subtle vermilion ambient aura */}
         <div
@@ -226,7 +228,7 @@ function LogoCubeBreak({
           }}
         />
         <motion.div
-          className="absolute inset-0 m-auto w-[420px] h-[420px] sm:w-[560px] sm:h-[560px] rounded-full bg-vermilion/10 blur-3xl pointer-events-none"
+          className="absolute inset-0 m-auto w-[320px] h-[320px] sm:w-[540px] sm:h-[540px] rounded-full bg-vermilion/10 blur-3xl pointer-events-none"
           initial={{ scale: 0.85, opacity: 0 }}
           animate={{ scale: [0.95, 1.08, 1], opacity: [0, 0.8, 0.6] }}
           transition={{ duration: 2.0, ease: 'easeInOut' }}
@@ -277,7 +279,7 @@ function LogoCubeBreak({
           }}
         >
           <div
-            className="absolute bg-sage"
+            className="absolute bg-sage flex items-center justify-center"
             style={{
               width: '100vw',
               height: '100vh',
@@ -285,11 +287,13 @@ function LogoCubeBreak({
               top: `-${cube.row * cellH}vh`,
             }}
           >
-            <img
-              src="/assets/logo.webp"
-              alt="RAYA studio logo"
-              className="w-full h-full object-cover object-center"
-            />
+            <div className="relative w-full h-full flex items-center justify-center p-6 sm:p-12">
+              <img
+                src="/assets/logo.webp"
+                alt="RAYA studio logo"
+                className="w-auto h-auto max-w-[85vw] max-h-[72vh] sm:max-w-[70vw] sm:max-h-[70vh] object-contain object-center drop-shadow-[0_12px_36px_rgba(0,0,0,0.35)]"
+              />
+            </div>
           </div>
         </motion.div>
       ))}

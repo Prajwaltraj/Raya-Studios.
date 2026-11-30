@@ -17,6 +17,7 @@ const SLIDES: FounderSlide[] = [
     name: 'Yashaswi PM',
     role: 'Full-Stack Developer',
     image: '/assets/yashaswi.webp',
+    bgClass: 'bg-[60%_35%] sm:bg-center',
     description:
       'Yashaswi builds full-stack web applications, from fast, clean front ends to reliable APIs and data pipelines. He cares about performance, clear code, and products people enjoy using.',
     github: 'https://github.com/pmyashaswi-hub',
@@ -25,7 +26,7 @@ const SLIDES: FounderSlide[] = [
     name: 'Prajwal T Raj',
     role: 'UI/UX Designer',
     image: '/assets/prajwal.webp',
-    bgClass: 'md:translate-x-[4%] md:scale-[1.08]',
+    bgClass: 'bg-[48%_30%] sm:bg-center',
     description:
       'Prajwal designs interfaces that are simple to use and pleasant to look at. He turns research and ideas into clear layouts, prototypes, and design systems that developers can build from directly.',
     github: 'https://github.com/Prajwaltraj',
@@ -43,11 +44,11 @@ export function AboutFounders() {
       className="relative min-h-[100dvh] h-auto md:h-screen w-full overflow-hidden bg-sage-950 text-ivory py-24 sm:py-28 md:py-0 flex flex-col justify-between"
       aria-label="About the founders"
     >
-      {/* Full-bleed 16:9 background portraits with 700ms opacity crossfade */}
+      {/* Full-bleed background portraits with 700ms opacity crossfade */}
       {SLIDES.map((s, idx) => (
         <div
           key={s.name}
-          className={`absolute inset-0 bg-cover bg-center bg-no-repeat transition-opacity duration-700 ease-out ${s.bgClass ?? ''}`}
+          className={`absolute inset-0 bg-cover bg-no-repeat transition-opacity duration-700 ease-out ${s.bgClass ?? 'bg-center'}`}
           style={{
             backgroundImage: `url('${s.image}')`,
             opacity: idx === active ? 1 : 0,
@@ -120,6 +121,8 @@ export function AboutFounders() {
                     <img
                       src={s.image}
                       alt={s.name}
+                      loading="lazy"
+                      decoding="async"
                       className="h-full w-full object-cover object-center"
                     />
                   </span>

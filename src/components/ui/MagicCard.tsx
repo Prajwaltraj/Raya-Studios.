@@ -29,6 +29,8 @@ export function MagicCard({
   const handlePointerMove = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
       if (shouldReduceMotion || !cardRef.current) return
+      // Skip on touch to prevent high-frequency React re-renders during mobile scroll
+      if (e.pointerType === 'touch') return
       const rect = cardRef.current.getBoundingClientRect()
       setPos({
         x: e.clientX - rect.left,
