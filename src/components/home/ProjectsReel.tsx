@@ -239,8 +239,8 @@ export function ProjectsReel() {
   const dragStartYRef = useRef(0)
   const dragStartRotRef = useRef(0)
   const draggedMovedRef = useRef(false)
+  const isPointerDownRef = useRef(false)
   const isHorizontalDragRef = useRef(false)
-  const pauseAutoSpinUntilRef = useRef(0)
   const hoveredRef = useRef<number | null>(null)
   const isDraggingRef = useRef(false)
 
@@ -288,10 +288,9 @@ export function ProjectsReel() {
       const dt = Math.min((now - lastTime) / 16.67, 3)
       lastTime = now
 
-      const isAutoSpinPaused = now < pauseAutoSpinUntilRef.current
-      if (!shouldReduceMotion && !isDraggingRef.current && !active && !isAutoSpinPaused) {
-        const speedFactor = hoveredRef.current !== null ? 0.18 : 0.6
-        targetRotRef.current += 0.12 * speedFactor * dt
+      if (!shouldReduceMotion && !isDraggingRef.current && !active) {
+        const speedFactor = hoveredRef.current !== null ? 0.18 : 1
+        targetRotRef.current += 0.18 * speedFactor * dt
       }
 
       if (shouldReduceMotion) {
@@ -339,7 +338,7 @@ export function ProjectsReel() {
   // Pointer drag handlers with vertical scroll disambiguation
   const handlePointerDown = (e: React.PointerEvent) => {
     if (e.button !== 0) return
-    pauseAutoSpinUntilRef.current = performance.now() + 8000
+    isPointerDownRef.current = true
     dragStartXRef.current = e.clientX
     dragStartYRef.current = e.clientY
     dragStartRotRef.current = targetRotRef.current
@@ -348,6 +347,7 @@ export function ProjectsReel() {
   }
 
   const handlePointerMove = (e: React.PointerEvent) => {
+    if (!isPointerDownRef.current) return
     const dx = e.clientX - dragStartXRef.current
     const dy = e.clientY - dragStartYRef.current
 
@@ -355,8 +355,8 @@ export function ProjectsReel() {
       if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
         isHorizontalDragRef.current = true
         setIsDragging(true)
-        pauseAutoSpinUntilRef.current = performance.now() + 8000
       } else if (Math.abs(dy) > 10) {
+        isPointerDownRef.current = false
         return
       }
     }
@@ -368,11 +368,9 @@ export function ProjectsReel() {
   }
 
   const handlePointerUp = () => {
+    isPointerDownRef.current = false
     setIsDragging(false)
     isHorizontalDragRef.current = false
-    // Snap to nearest 22.5 deg slot so the card locks dead center
-    targetRotRef.current = Math.round(targetRotRef.current / 22.5) * 22.5
-    pauseAutoSpinUntilRef.current = performance.now() + 8000
     setTimeout(() => {
       draggedMovedRef.current = false
     }, 60)
@@ -381,15 +379,13 @@ export function ProjectsReel() {
   // Horizontal trackpad / Shift+Wheel spin (leaves vertical page scroll intact)
   const handleWheel = useCallback((e: React.WheelEvent) => {
     if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.shiftKey) {
-      pauseAutoSpinUntilRef.current = performance.now() + 8000
       const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY
       targetRotRef.current += Math.max(-180, Math.min(180, delta)) * 0.16
     }
   }, [])
 
   const spinBy = (deg: number) => {
-    pauseAutoSpinUntilRef.current = performance.now() + 8000
-    targetRotRef.current = Math.round((targetRotRef.current + deg) / 22.5) * 22.5
+    targetRotRef.current += deg
   }
 
   return (
