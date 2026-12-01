@@ -31,8 +31,8 @@ export default async function AdminPage() {
 
           <div className="p-4 rounded-xl bg-sage-950 border border-sage-800 text-xs font-mono text-sage-400 space-y-1 text-left">
             <span className="text-ivory font-bold block mb-1">Founder Access Instructions:</span>
-            <p>1. Sign in with an authorized email (prajwaltraj1ga23ai034@gmail.com).</p>
-            <p>2. Ensure CLERK keys are configured in .env.local.</p>
+            <p>1. Sign in with an authorized email (prajwaltraj213@gmail.com or pmyashaswi@gmail.com).</p>
+            <p>2. Add Clerk keys in Vercel Environment Variables, or set DEV_ADMIN_BYPASS=true.</p>
           </div>
 
           <div className="flex flex-col gap-2 pt-2">
@@ -57,20 +57,28 @@ export default async function AdminPage() {
   const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000)
   const fourteenDaysAgo = new Date(now.getTime() - 14 * 24 * 60 * 60 * 1000)
 
-  const [leadsRaw, visitorsRaw, eventsRaw] = await Promise.all([
-    prisma.contactLead.findMany({
-      orderBy: { createdAt: 'desc' },
-    }),
-    prisma.noticedVisitor.findMany({
-      orderBy: { lastSeenAt: 'desc' },
-    }),
-    prisma.analyticsEvent.findMany({
-      where: {
-        createdAt: { gte: thirtyDaysAgo },
-      },
-      orderBy: { createdAt: 'asc' },
-    }),
-  ])
+  let leadsRaw: Awaited<ReturnType<typeof prisma.contactLead.findMany>> = []
+  let visitorsRaw: Awaited<ReturnType<typeof prisma.noticedVisitor.findMany>> = []
+  let eventsRaw: Awaited<ReturnType<typeof prisma.analyticsEvent.findMany>> = []
+
+  try {
+    ;[leadsRaw, visitorsRaw, eventsRaw] = await Promise.all([
+      prisma.contactLead.findMany({
+        orderBy: { createdAt: 'desc' },
+      }),
+      prisma.noticedVisitor.findMany({
+        orderBy: { lastSeenAt: 'desc' },
+      }),
+      prisma.analyticsEvent.findMany({
+        where: {
+          createdAt: { gte: thirtyDaysAgo },
+        },
+        orderBy: { createdAt: 'asc' },
+      }),
+    ])
+  } catch (dbErr) {
+    console.error('Admin DB query fallback (database unavailable):', dbErr)
+  }
 
   // Process Leads
   const leads: SerializedLead[] = leadsRaw.map((l) => {
