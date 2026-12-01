@@ -156,9 +156,17 @@ export function ContactSection({ preselectedService }: ContactSectionProps) {
                 </div>
 
                 {serverError && (
-                  <div className="p-3.5 rounded-lg bg-vermilion/10 border border-vermilion/30 text-vermilion text-xs flex items-center gap-2">
-                    <AlertCircle className="w-4 h-4 shrink-0" />
-                    <span>{serverError}</span>
+                  <div className="p-3.5 rounded-lg bg-vermilion/10 border border-vermilion/30 text-vermilion text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <AlertCircle className="w-4 h-4 shrink-0" />
+                      <span>{serverError}</span>
+                    </div>
+                    <a
+                      href={`mailto:meet.raya26@gmail.com?subject=${encodeURIComponent(`Project Inquiry from ${name || 'Website Visitor'}`)}&body=${encodeURIComponent(`Name: ${name}\nEmail: ${email}\nProject Type: ${projectType}\nBudget: ${budget || 'Not specified'}\n\n${message}`)}`}
+                      className="shrink-0 underline font-bold hover:text-vermilion-hover"
+                    >
+                      Open Email App →
+                    </a>
                   </div>
                 )}
 
