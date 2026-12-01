@@ -10,7 +10,7 @@ Built with **Next.js 15 App Router**, **TypeScript**, **Tailwind CSS**, **Framer
 
 ```bash
 # 1. Clone
-git clone <repo-url> && cd work-portfolio-2
+git clone <repo-url> && cd Raya-Studios.
 
 # 2. Copy environment file and fill in your values
 cp .env.example .env
