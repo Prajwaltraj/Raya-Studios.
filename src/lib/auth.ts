@@ -36,7 +36,7 @@ export async function verifyAdminAuth(): Promise<AdminAuthResult> {
       return {
         isAuthorized: true,
         isAdmin: true,
-        email: 'prajwaltraj1ga23ai034@gmail.com (Founder Preview)',
+        email: 'prajwaltraj213@gmail.com (Founder Preview)',
         name: 'Prajwal T Raj (Founder Preview)',
         userId: 'dev_founder_preview',
       }

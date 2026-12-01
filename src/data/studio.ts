@@ -91,7 +91,7 @@ export const STUDIO_META = {
   tagline: 'Full-stack engineering and thoughtful UI/UX design—building fast, intentional digital products from zero to launch.',
   studioName: 'Yashaswi & Prajwal Studio',
   establishedYear: '2026',
-  email: 'prajwaltraj1ga23ai034@gmail.com',
+  email: 'meet.raya26@gmail.com',
   phone: '+91 98765 43210',
   location: 'Bengaluru, India • Available Worldwide',
   profilePdfUrl: '/resume/studio-profile.pdf',

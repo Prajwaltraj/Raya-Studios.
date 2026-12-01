@@ -37,13 +37,16 @@ function sanitise(s: string) {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 }
 
+// Official RAYA studio inbox — all contact inquiries are routed here only (never to personal founder emails)
+const OFFICIAL_RAYA_EMAIL = 'meet.raya26@gmail.com'
+
 // ── Nodemailer (optional SMTP) ──
 async function sendEmail(data: z.infer<typeof schema>): Promise<boolean> {
   const smtpHost = process.env.SMTP_HOST
   const smtpPort = Number(process.env.SMTP_PORT) || 587
   const smtpUser = process.env.SMTP_USER
   const smtpPass = process.env.SMTP_PASS
-  const contactTo = process.env.CONTACT_TO || 'meet.raya26@gmail.com'
+  const contactTo = OFFICIAL_RAYA_EMAIL
 
   if (!smtpHost || !smtpUser || !smtpPass) {
     console.log(
